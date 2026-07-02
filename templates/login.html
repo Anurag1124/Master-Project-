@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Intelligence Dashboard — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080e1a;
+  --surface: #0e1829;
+  --surface2: #111f35;
+  --glass: rgba(255,255,255,0.04);
+  --glass-b: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8edf5;
+  --muted: #5a7090;
+  --muted2: #8aa0bb;
+  --blue: #3b82f6;
+  --blue-g: linear-gradient(135deg, #3b82f6, #60a5fa);
+  --blue-glow: rgba(59,130,246,0.3);
+  --cyan: #06b6d4;
+  --cyan-g: linear-gradient(135deg, #06b6d4, #22d3ee);
+  --cyan-glow: rgba(6,182,212,0.3);
+  --green: #22c55e;
+  --green-glow: rgba(34,197,94,0.3);
+  --red: #ef4444;
+  --red-glow: rgba(239,68,68,0.3);
+  --radius: 16px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Background gradient animation */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(59,130,246,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(6,182,212,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgba(34,197,94,0.08) 0%, transparent 50%);
+  animation: bgShift 15s ease-in-out infinite;
+}
+
+@keyframes bgShift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(20px, -20px); }
+}
+
+/* ── CONTAINER ── */
+.login-container {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARD ── */
+.login-card {
+  background: rgba(14,24,41,0.7);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 48px 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: slideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HEADER ── */
+.login-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.logo-container {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 24px;
+  background: var(--blue-g);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 10px 40px var(--blue-glow);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.login-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #e8edf5 0%, #8aa0bb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-subtitle {
+  font-size: 14px;
+  color: var(--muted2);
+  font-weight: 400;
+}
+
+/* ── FORM STEPS ── */
+.form-step {
+  display: none;
+  animation: fadeIn 0.4s ease both;
+}
+
+.form-step.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── STEP INDICATOR ── */
+.step-indicator {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+
+.step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.3s ease;
+}
+
+.step-dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background: var(--blue);
+  box-shadow: 0 0 12px var(--blue-glow);
+}
+
+.step-dot.completed {
+  background: var(--green);
+  box-shadow: 0 0 12px var(--green-glow);
+}
+
+/* ── INPUT FIELDS ── */
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted2);
+  margin-bottom: 10px;
+  transition: color 0.3s;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  transition: all 0.3s ease;
+}
+
+.input-group input::placeholder {
+  color: var(--muted);
+}
+
+.input-group input:focus {
+  outline: none;
+  border-color: var(--blue);
+  background: rgba(59,130,246,0.08);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+}
+
+/* OTP Input */
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.otp-input {
+  flex: 1;
+  width: 40px !important;
+  height: 50px;
+  padding: 0 !important;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border: 1.5px solid var(--border) !important;
+  border-radius: 12px !important;
+
+}
+
+.otp-input:focus {
+  border-color: var(--blue) !important;
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1) !important;
+}
+
+.otp-input::-webkit-outer-spin-button,
+.otp-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.otp-input[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* ── MESSAGES ── */
+.message {
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  display: none;
+  animation: slideDown 0.3s ease;
+}
+
+.message.show {
+  display: block;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.success {
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.3);
+  color: #4ade80;
+}
+
+.message.error {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: #f87171;
+}
+
+.message.info {
+  background: rgba(59,130,246,0.1);
+  border: 1px solid rgba(59,130,246,0.3);
+  color: #60a5fa;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  width: 100%;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.1);
+  transition: left 0.3s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn-primary {
+  background: var(--blue-g);
+  color: #fff;
+  box-shadow: 0 8px 24px var(--blue-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px var(--blue-glow);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--glass);
+  color: var(--text);
+  border: 1.5px solid var(--border2);
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  background: var(--glass-b);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Loading spinner */
+.btn-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── INFO TEXT ── */
+.info-text {
+  font-size: 12px;
+  color: var(--muted2);
+  text-align: center;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+.info-text strong {
+  color: var(--text);
+}
+
+.timer {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 28px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── FOOTER ── */
+.login-footer {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.login-footer a {
+  color: var(--blue);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.login-footer a:hover {
+  color: var(--cyan);
+}
+
+/* ── SECURITY BADGE ── */
+.security-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 24px;
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(34,197,94,0.05);
+  border: 1px solid rgba(34,197,94,0.2);
+  font-size: 11px;
+  color: var(--muted2);
+}
+
+.security-badge svg {
+  width: 14px;
+  height: 14px;
+  color: var(--green);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 36px 28px;
+  }
+  
+  .login-title {
+    font-size: 24px;
+  }
+  
+  .otp-inputs {
+    gap: 8px;
+  }
+  
+  .otp-input {
+    width: 40px !important;
+    height: 40px;
+    font-size: 18px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="login-container">
+  <div class="login-card">
+    
+    <!-- HEADER -->
+    <div class="login-header">
+      <div class="logo-container">🔐</div>
+      <h1 class="login-title">Intelligence Dashboard</h1>
+      <p class="login-subtitle">Secure Employee Access Portal</p>
+    </div>
+
+    <!-- STEP INDICATOR -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="step1Dot"></div>
+      <div class="step-dot" id="step2Dot"></div>
+      <div class="step-dot" id="step3Dot"></div>
+    </div>
+
+    <!-- MESSAGE DISPLAY -->
+    <div class="message" id="message"></div>
+
+    <!-- FORM -->
+    <form id="loginForm">
+
+      <!-- STEP 1: Employee Code -->
+      <div class="form-step active" id="step1">
+        <div class="input-group">
+          <label for="empCode">Employee Code</label>
+          <input
+            type="text"
+            id="empCode"
+            name="emp_code"
+            placeholder="e.g., EMP12345"
+            autocomplete="off"
+            required
+          />
+        </div>
+        
+        <p class="info-text">
+          Enter your employee code to begin the authentication process. You'll receive an OTP via email.
+        </p>
+        
+        <button type="button" class="btn btn-primary" onclick="handleEmpCodeSubmit()">
+          <span class="btn-loading">Send OTP</span>
+        </button>
+      </div>
+
+      <!-- STEP 2: OTP Verification -->
+      <div class="form-step" id="step2">
+        <p class="info-text" style="margin-bottom: 24px;">
+          📧 OTP sent to your registered email. <br/>
+          <strong>Enter the 6-digit code below:</strong>
+        </p>
+
+        <div class="otp-inputs" id="otpInputs"></div>
+
+        <p class="info-text">
+          Code expires in <span class="timer" id="otpTimer">5:00</span>
+        </p>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="goBackToStep1()">
+            Back
+          </button>
+          <button type="button" class="btn btn-primary" onclick="handleOTPSubmit()">
+            Verify OTP
+          </button>
+        </div>
+
+        <p class="info-text" style="margin-top: 16px;">
+          Didn't receive code? <button type="button" class="btn-secondary" style="border: none; background: none; color: var(--blue); cursor: pointer; font-weight: 600; padding: 0;">Resend OTP</button>
+        </p>
+      </div>
+
+      <!-- STEP 3: Success -->
+      <div class="form-step" id="step3">
+        <div style="text-align: center;">
+          <div style="width: 60px; height: 60px; margin: 0 auto 24px; background: rgba(34,197,94,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px;">
+            ✅
+          </div>
+          <p class="info-text" style="font-size: 14px; margin-bottom: 28px;">
+            <strong>Login Successful!</strong><br/>
+            Redirecting to your dashboard...
+          </p>
+          <div class="spinner" style="margin: 0 auto;"></div>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- SECURITY BADGE -->
+    <div class="security-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      End-to-end encrypted authentication
+    </div>
+
+    <!-- FOOTER -->
+    <div class="login-footer">
+      <p>© 2024 Intelligence Dashboard. All rights reserved.</p>
+      <p style="margin-top: 8px;">
+        <a href="#help">Need Help?</a> • 
+        <a href="#security">Security Info</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // State management
+  let currentStep = 1;
+  let currentEmpCode = '';
+  let otpTimer = null;
+  let otpTimeLeft = 300; // 5 minutes
+  let serverRedirectUrl = '/home'; // ✅ Store the server's redirect URL
+
+  // DOM elements
+  const loginForm = document.getElementById('loginForm');
+  const empCodeInput = document.getElementById('empCode');
+  const message = document.getElementById('message');
+  const otpInputsContainer = document.getElementById('otpInputs');
+  const otpTimerEl = document.getElementById('otpTimer');
+
+  // Create OTP input boxes
+  function createOTPInputs() {
+    otpInputsContainer.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.maxLength = '1';
+      input.className = 'otp-input';
+      input.id = `otp${i}`;
+      input.onkeydown = (e) => handleOTPKeydown(e, i);
+      input.onpaste = (e) => handleOTPPaste(e);
+      otpInputsContainer.appendChild(input);
+    }
+    if (document.getElementById('otp0')) {
+      document.getElementById('otp0').focus();
+    }
+  }
+
+  function handleOTPKeydown(e, index) {
+    const input = e.target;
+    
+    if (!/^\d$/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Tab') {
+      e.preventDefault();
+      return;
+    }
+
+    if (e.key === 'Backspace') {
+      input.value = '';
+      if (index > 0) {
+        document.getElementById(`otp${index - 1}`).focus();
+      }
+      return;
+    }
+
+    if (/^\d$/.test(e.key)) {
+      input.value = e.key;
+      if (index < 5) {
+        document.getElementById(`otp${index + 1}`).focus();
+      }
+    }
+
+    if (e.key === 'Tab') {
+      return;
+    }
+    
+    e.preventDefault();
+  }
+
+  function handleOTPPaste(e) {
+    e.preventDefault();
+    const paste = (e.clipboardData || window.clipboardData).getData('text');
+    const digits = paste.replace(/\D/g, '').substring(0, 6);
+    
+    for (let i = 0; i < digits.length; i++) {
+      const input = document.getElementById(`otp${i}`);
+      if (input) {
+        input.value = digits[i];
+      }
+    }
+  }
+
+  function getOTPValue() {
+    let otp = '';
+    for (let i = 0; i < 6; i++) {
+      const input = document.getElementById(`otp${i}`);
+      otp += input.value || '';
+    }
+    return otp;
+  }
+
+  function showMessage(text, type = 'info') {
+    message.textContent = text;
+    message.className = `message show ${type}`;
+    setTimeout(() => {
+      if (message.textContent === text) {
+        message.classList.remove('show');
+      }
+    }, 5000);
+  }
+
+  function goToStep(step) {
+    // Hide all steps
+    document.querySelectorAll('.form-step').forEach(el => {
+      el.classList.remove('active');
+    });
+    
+    // Update dots
+    document.querySelectorAll('.step-dot').forEach((dot, idx) => {
+      dot.classList.remove('active', 'completed');
+      if (idx + 1 < step) {
+        dot.classList.add('completed');
+      } else if (idx + 1 === step) {
+        dot.classList.add('active');
+      }
+    });
+    
+    // Show current step
+    const stepEl = document.getElementById(`step${step}`);
+    if (stepEl) {
+      stepEl.classList.add('active');
+    }
+    
+    currentStep = step;
+
+    if (step === 2) {
+      createOTPInputs();
+      startOTPTimer();
+    } else if (step === 3) {
+      stopOTPTimer();
+      setTimeout(() => {
+        window.location.href = serverRedirectUrl; // ✅ USE SERVER'S REDIRECT URL
+      }, 2000);
+    }
+  }
+
+  function goBackToStep1() {
+    stopOTPTimer();
+    goToStep(1);
+    empCodeInput.focus();
+  }
+
+  function startOTPTimer() {
+    otpTimeLeft = 300;
+    updateOTPDisplay();
+    
+    otpTimer = setInterval(() => {
+      otpTimeLeft--;
+      updateOTPDisplay();
+      
+      if (otpTimeLeft <= 0) {
+        stopOTPTimer();
+        showMessage('OTP expired. Please request a new one.', 'error');
+        goBackToStep1();
+      }
+    }, 1000);
+  }
+
+  function stopOTPTimer() {
+    if (otpTimer) {
+      clearInterval(otpTimer);
+      otpTimer = null;
+    }
+  }
+
+  function updateOTPDisplay() {
+    const mins = Math.floor(otpTimeLeft / 60);
+    const secs = otpTimeLeft % 60;
+    otpTimerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  // Step 1: Send OTP
+  window.handleEmpCodeSubmit = async function() {
+    const empCode = empCodeInput.value.trim();
+    
+    if (!empCode) {
+      showMessage('Please enter your employee code', 'error');
+      return;
+    }
+
+    currentEmpCode = empCode;
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-loading"><div class="spinner"></div>Sending OTP...</span>';
+
+    try {
+      const response = await fetch('/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ emp_code: empCode })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        showMessage(data.message, 'success');
+        setTimeout(() => {
+          goToStep(2);
+        }, 1500);
+      } else {
+        showMessage(data.error || 'Failed to send OTP', 'error');
+      }
+    } catch (error) {
+      showMessage('Network error. Please try again.', 'error');
+      console.error('Error:', error);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span class="btn-loading">Send OTP</span>';
+    }
+  };
+
+  // Step 2: Verify OTP
+  window.handleOTPSubmit = async function() {
+    const otp = getOTPValue();
+    
+    if (otp.length !== 6) {
+      showMessage('Please enter all 6 digits', 'error');
+      return;
+    }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-loading"><div class="spinner"></div>Verifying...</span>';
+
+    try {
+      const response = await fetch('/verify-otp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          emp_code: currentEmpCode,
+          otp: otp
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // ✅ Store the server's redirect URL before proceeding
+        serverRedirectUrl = data.redirect || '/home';
+        showMessage(data.message, 'success');
+        goToStep(3);
+      } else {
+        showMessage(data.error || 'OTP verification failed', 'error');
+        // Clear OTP inputs
+        document.querySelectorAll('.otp-input').forEach(input => {
+          input.value = '';
+        });
+        document.getElementById('otp0').focus();
+      }
+    } catch (error) {
+      showMessage('Network error. Please try again.', 'error');
+      console.error('Error:', error);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Verify OTP';
+    }
+  };
+
+  window.goBackToStep1 = goBackToStep1;
+
+  // Prevent form submission
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+  });
+
+  // Focus management
+  empCodeInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      window.handleEmpCodeSubmit();
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{% block title %}SRFC Dashboard{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════════════════════
+   RESET & VARIABLES
+══════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #07101f;
+  --surface:     #0c1a2e;
+  --surface2:    #0f2040;
+  --surface3:    #112244;
+  --glass:       rgba(255,255,255,0.03);
+  --glass-b:     rgba(255,255,255,0.07);
+  --border:      rgba(255,255,255,0.07);
+  --border2:     rgba(255,255,255,0.13);
+  --text:        #e2eaf5;
+  --text2:       #b8cce0;
+  --muted:       #4e6a88;
+  --muted2:      #7a9bb8;
+  --blue:        #3b82f6;
+  --blue2:       #60a5fa;
+  --cyan:        #06b6d4;
+  --cyan2:       #22d3ee;
+  --green:       #22c55e;
+  --green2:      #4ade80;
+  --orange:      #f97316;
+  --orange2:     #fb923c;
+  --red:         #ef4444;
+  --red2:        #f87171;
+  --purple:      #a855f7;
+  --purple2:     #c084fc;
+  --pink:        #ec4899;
+  --pink2:       #f472b6;
+  --yellow:      #eab308;
+  --yellow2:     #facc15;
+  --teal:        #14b8a6;
+  --teal2:       #2dd4bf;
+  --radius:      14px;
+  --radius-lg:   20px;
+  --sidebar-w:   256px;
+  --topbar-h:    64px;
+  --transition:  all 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+/* Global ambient glow */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 5%   0%,   rgba(59,130,246,0.09)  0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 95%  90%,  rgba(20,184,166,0.07)  0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50%  50%,  rgba(168,85,247,0.04)  0%, transparent 60%);
+}
+
+/* ══════════════════════════════════════════════════
+   SCROLLBAR
+══════════════════════════════════════════════════ */
+::-webkit-scrollbar              { width: 5px; height: 5px; }
+::-webkit-scrollbar-track        { background: var(--surface); }
+::-webkit-scrollbar-thumb        { background: rgba(255,255,255,0.10); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover  { background: rgba(255,255,255,0.20); }
+
+/* ══════════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════════ */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: 

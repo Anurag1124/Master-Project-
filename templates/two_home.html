@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>🏍️ Two Wheeler Dashboard</title>
+
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <link href="https://unpkg.com/tabulator-tables@6.2.1/dist/css/tabulator_midnight.min.css" rel="stylesheet"/>
+  <script src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
+
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0d1117;--surface:#161b22;--card:#1c2333;--card2:#1e2737;
+      --border:#30363d;--accent:#3b82f6;--cyan:#06b6d4;--green:#22c55e;
+      --yellow:#f59e0b;--red:#ef4444;--purple:#8b5cf6;--orange:#f97316;
+      --pink:#ec4899;--teal:#14b8a6;
+      --text:#e8edf5;--muted:#8aa0bb;--muted2:#5a7080;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans','Segoe UI',sans-serif;min-height:100vh}
+
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 24px;background:var(--surface);
+      border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:200;flex-wrap:wrap;gap:10px;
+    }
+    .topbar-left,.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .back-btn{
+      display:flex;align-items:center;gap:6px;padding:6px 14px;
+      background:rgba(255,255,255,.05);border:1px solid var(--border);
+      border-radius:8px;color:var(--muted);text-decoration:none;
+      font-size:.83rem;transition:.2s
+    }
+    .back-btn:hover{background:rgba(59,130,246,.15);color:var(--accent)}
+    .page-title{font-size:1.2rem;font-weight:700}
+    .badge{padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:600}
+    .badge-cyan{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.3);color:var(--cyan)}
+    .badge-blue{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:var(--accent)}
+    .btn{
+      display:inline-flex;align-items:center;gap:6px;padding:7px 14px;
+      border-radius:8px;border:none;font-size:.82rem;font-weight:600;
+      cursor:pointer;text-decoration:none;transition:.2s;white-space:nowrap
+    }
+    .btn:hover{opacity:.88;transform:translateY(-1px)}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-cyan{background:var(--cyan);color:#fff}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+    .btn-sm{padding:5px 10px;font-size:.78rem}
+    .nav-link{
+      display:inline-flex;align-items:center;gap:6px;padding:6px 14px;
+      background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.3);
+      border-radius:8px;color:var(--purple);text-decoration:none;font-size:.83rem;font-weight:600
+    }
+
+    .main{padding:24px;max-width:1800px;margin:0 auto}
+    .section{margin-bottom:28px}
+    .section-hdr{
+      display:flex;align-items:center;justify-content:space-between;
+      margin-bottom:14px;flex-wrap:wrap;gap:10px
+    }
+    .section-title{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .section-title small{color:var(--muted);font-size:.78rem;font-weight:400}
+
+    .warn-banner{
+      background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);
+      color:var(--yellow);padding:10px 14px;border-radius:8px;font-size:.82rem;
+      margin-bottom:16px;display:none;
+    }
+
+    .kpi-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+      gap:14px;margin-bottom:24px
+    }
+    .kpi-card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;
+      padding:18px 16px;cursor:pointer;position:relative;overflow:hidden;
+      transition:transform .2s,box-shadow .2s,border-color .2s
+    }
+    .kpi-card.no-click{cursor:default}
+    .kpi-card::before{
+      content:'';position:absolute;top:0;left:0;width:100%;height:4px;
+      background:var(--kc,var(--accent))
+    }
+    .kpi-card:hover:not(.no-click){
+      transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.45);
+      border-color:var(--kc,var(--accent))
+    }
+    .kpi-label{
+      font-size:.72rem;color:var(--muted);text-transform:uppercase;
+      letter-spacing:.06em;margin-bottom:10px;line-height:1.4
+    }
+    .kpi-value{
+      font-size:1.9rem;font-weight:800;color:var(--kc,var(--text));line-height:1.1
+    }
+    .kpi-arrow{
+      position:absolute;bottom:10px;right:12px;font-size:.9rem;
+      color:var(--muted);opacity:.7
+    }
+
+    .charts-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));
+      gap:18px;margin-bottom:28px
+    }
+    .chart-card{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;padding:18px;
+    }
+    .chart-card.wide{grid-column:span 2}
+    .chart-card h3{font-size:.85rem;color:var(--muted);margin-bottom:12px;font-weight:600}
+    .chart-box{height:260px}
+
+    .drill-overlay{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+      z-index:300;backdrop-filter:blur(4px);
+    }
+    .drill-panel{
+      position:fixed;top:0;right:-100%;width:min(92vw,1100px);height:100vh;
+      background:var(--surface);border-left:1px solid var(--border);
+      z-index:301;transition:right .3s cubic-bezier(.4,0,.2,1);
+      display:flex;flex-direction:column;overflow:hidden;
+    }
+    .drill-panel.open{right:0}
+    .drill-header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:16px 20px;border-bottom:1px solid var(--border);
+      background:var(--card);flex-shrink:0
+    }
+    .drill-title{font-size:1rem;font-weight:700}
+    .drill-meta{font-size:.8rem;color:var(--muted);margin-top:2px}
+    .drill-close{
+      width:32px;height:32px;border-radius:8px;border:1px solid var(--border);
+      background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .drill-close:hover{background:var(--red);color:#fff;border-color:var(--red)}
+    .drill-body{flex:1;overflow-y:auto;padding:20px}
+    .drill-kpis{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));
+      gap:10px;margin-bottom:18px
+    }
+    .drill-kpi{
+      background:var(--card);border:1px solid var(--border);border-radius:10px;
+      padding:12px 14px
+    }
+    .drill-kpi .lbl{
+      font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px
+    }
+    .drill-kpi .val{font-size:1.4rem;font-weight:800}
+    .drill-chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+    .drill-chart-box{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:12px;padding:14px
+    }
+    .drill-chart-box h4{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+    .drill-chart-box .box{height:220px}
+    #drill-table-wrap{
+      background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden
+    }
+    .drill-table-hdr{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:12px 16px;border-bottom:1px solid var(--border);gap:10px;flex-wrap:wrap
+    }
+    #drill-search{
+      padding:7px 12px;background:var(--bg);border:1px solid var(--border);
+      border-radius:7px;color:var(--text);font-size:.85rem;outline:none;width:240px;max-width:100%
+    }
+
+    .table-wrap{
+      background:var(--card);border:1px solid var(--border);
+      border-radius:14px;overflow:hidden
+    }
+    .search-row{
+      display:flex;gap:10px;align-items:center;padding:12px 18px;flex-wrap:wrap
+    }
+    #main-search{
+      flex:1;min-width:220px;padding:8px 14px;background:var(--surface);
+      border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.88rem;outline:none
+    }
+    #search-count{font-size:.8rem;color:var(--muted);white-space:nowrap}
+
+    .tabulator{background:transparent!important;border:none!important}
+    .tabulator .tabulator-header{background:var(--surface)!important}
+    .tabulator .tabulator-header .tabulator-col{
+      background:var(--surface)!important;color:var(--muted)!important;border-color:var(--border)!important
+    }
+    .tabulator .tabulator-row{
+      background:transparent!important;color:var(--text)!important;border-color:var(--border)!important
+    }
+    .tabulator .tabulator-row:hover{background:rgba(59,130,246,.07)!important}
+    .tabulator .tabulator-row.tabulator-row-even{background:rgba(255,255,255,.02)!important}
+    .tabulator .tabulator-footer{
+      background:var(--surface)!important;color:var(--muted)!important;border-color:var(--border)!important
+    }
+    .tabulator .tabulator-footer .tabulator-page{
+      background:var(--card)!important;color:var(--muted)!important;border-color:var(--border)!important
+    }
+    .tabulator .tabulator-footer .tabulator-page.active{background:var(--accent)!important;color:#fff!important}
+    .tabulator-cell{border-color:var(--border)!important}
+
+    .rm-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:12px;margin-bottom:24px
+    }
+    .rm-card{
+      background:var(--card);border:1px solid var(--border);border-radius:12px;
+      padding:16px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+      border-left:3px solid var(--accent)
+    }
+    .rm-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4);border-color:var(--accent)}
+    .rm-name{font-weight:700;font-size:.9rem;margin-bottom:6px;word-break:break-word}
+    .rm-stats{display:flex;gap:8px;flex-wrap:wrap}
+    .rm-stat{font-size:.72rem;color:var(--muted)}
+    .rm-stat strong{color:var(--text)}
+    .rm-badge{
+      display:inline-block;padding:2px 7px;border-radius:4px;
+      font-size:.68rem;font-weight:600;margin-top:6px
+    }
+
+    .tab-bar{
+      display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);
+      border-radius:10px;padding:3px;width:fit-content;flex-wrap:wrap
+    }
+    .tab{
+      padding:6px 14px;border-radius:7px;border:none;background:transparent;
+      color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s
+    }
+    .tab.active{background:var(--accent);color:#fff}
+    .tab:hover:not(.active){background:rgba(59,130,246,.1);color:var(--accent)}
+
+    .loading-spinner{
+      display:inline-block;width:18px;height:18px;border:2px solid var(--border);
+      border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .empty-state{text-align:center;padding:40px;color:var(--muted);font-size:.9rem}
+    .empty-state .icon{font-size:2.5rem;margin-bottom:10px}
+
+    @media(max-width:900px){
+      .charts-grid{grid-template-columns:1fr}
+      .chart-card.wide{grid-column:span 1}
+      .drill-chart-row{grid-template-columns:1fr}
+      .drill-panel{width:100vw}
+      .kpi-grid{grid-template-columns:repeat(2,1fr)}
+    }
+    @media(max-width:600px){
+      .main{padding:12px}
+      .topbar{padding:10px 12px}
+      .rm-grid{grid-template-columns:1fr}
+      .kpi-grid{grid-template-columns:1fr 1fr}
+    }
+
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:var(--bg)}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
+  </style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-left">
+    <a href="{{ back_url }}" class="back-btn">← Back</a>
+    <span class="page-title">{{ module_name }}</span>
+    <span class="badge badge-cyan">📅 {{ current_date }}</span>
+  </div>
+  <div class="topbar-right">
+    <a href="/two-wheeler/enterprise-analytics" class="nav-link">🏢 Enterprise Analytics</a>
+    <!-- Add this button in your two_home.html navigation -->
+<a href="/two-wheeler/new-dashboard" class="nav-link">
+    🏍️ New Dashboard
+</a>
+    <span class="badge badge-blue">👤 {{ employee_name }}</span>
+    <button onclick="refreshData()" class="btn btn-outline btn-sm" id="refresh-btn">🔄 Refresh</button>
+    <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+  </div>
+</nav>
+
+<div class="drill-overlay" id="drill-overlay" onclick="closeDrill()"></div>
+<div class="drill-panel" id="drill-panel">
+  <div class="drill-header">
+    <div>
+      <div class="drill-title" id="drill-title">Details</div>
+      <div class="drill-meta" id="drill-meta"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button onclick="downloadDrillData()" class="btn btn-green btn-sm">⬇ Export</button>
+      <button onclick="closeDrill()" class="drill-close">✕</button>
+    </div>
+  </div>
+  <div class="drill-body">
+    <div class="drill-kpis" id="drill-kpis"></div>
+    <div class="drill-chart-row" id="drill-charts"></div>
+    <div id="drill-table-wrap">
+      <div class="drill-table-hdr">
+        <span id="drill-count" style="font-size:.85rem;color:var(--muted)"></span>
+        <input id="drill-search" type="text" placeholder="🔍 Search …" oninput="filterDrillTable(this.value)"/>
+      </div>
+      <div id="drill-table"></div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="warn-banner" id="data-warn">
+    ⚠ <strong>No data loaded.</strong> The dashboard received an empty dataset.
+  </div>
+
+  <div class="section">
+    <div class="section-hdr">
+      <div class="section-title">📊 Key Metrics <small>Click any card to drill down</small></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="/download/two-wheeler/merged" class="btn btn-primary btn-sm">⬇ Merged</a>
+        <a href="/download/two-wheeler/stock" class="btn btn-cyan btn-sm">⬇ Stock</a>
+        <a href="/download/two-wheeler/customer" class="btn btn-green btn-sm">⬇ Customers</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid">
+  {% for label, value in kpis.items() %}
+    {% set color = '#8b5cf6' %}
+    {% if label|lower == 'branches' %}{% set color = '#14b8a6' %}{% endif %}
+    {% if label|lower in ['rms','rm'] %}{% set color = '#ec4899' %}{% endif %}
+    {% if label|lower in ['interested'] %}{% set color = '#22c55e' %}{% endif %}
+    {% if label|lower in ['not interested','unmatched'] %}{% set color = '#ef4444' %}{% endif %}
+    {% if label|lower in ['today approval','matched records'] %}{% set color = '#3b82f6' %}{% endif %}
+    {% if label|lower in ['survey done','total customers'] %}{% set color = '#06b6d4' %}{% endif %}
+    {% if label|lower in ['avg performance score','avg amount (₹)'] %}{% set color = '#f97316' %}{% endif %}
+    {% if label|lower in ['total amount (₹)'] %}{% set color = '#f59e0b' %}{% endif %}
+
+    {% set no_drill = label|lower in ['avg performance score','avg amount (₹)','total amount (₹)','models'] %}
+
+    {% if no_drill %}
+      <div class="kpi-card no-click" style="--kc:{{ color }}" title="No row-level drill available">
+        <div class="kpi-label">{{ label }}</div>
+        <div class="kpi-value">
+          {% if 'amount' in label|lower %}
+            ₹{{ '{:,.0f}'.format(value) if value is number else value }}
+          {% else %}
+            {{ '{:,}'.format(value) if value is number else value }}
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="kpi-card" style="--kc:{{ color }}"
+           onclick='handleKpiClick({{ label|tojson }})'
+           title="Click to view related records">
+        <div class="kpi-label">{{ label }}</div>
+        <div class="kpi-value">
+          {% if 'amount' in label|lower %}
+            ₹{{ '{:,.0f}'.format(value) if value is number else value }}
+          {% else %}
+            {{ '{:,}'.format(value) if value is number else value }}
+          {% endif %}
+        </div>
+        <span class="kpi-arrow">{{ '↓' if label|lower in ['rms','rm'] else '↗' }}</span>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+  </div>
+
+  <div class="section" id="rm-section">
+    <div class="section-hdr">
+      <div class="section-title">👨‍💼 RM / Executive Wise <small>Click any card to drill down</small></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="rm-filter" type="text" placeholder="Filter RMs …"
+               oninput="filterRmCards(this.value)"
+               style="padding:6px 12px;background:var(--surface);border:1px solid var(--border);border-radius:7px;color:var(--text);font-size:.82rem;outline:none;width:180px"/>
+        <span id="rm-total" class="badge badge-cyan"></span>
+      </div>
+    </div>
+    <div class="rm-grid" id="rm-grid">
+      <div class="empty-state"><div class="loading-spinner"></div><br>Loading RMs…</div>
+    </div>
+
+    <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="/two-wheeler/professional" class="btn btn-primary">📊 Professional Products Analytics</a>
+    </div>
+  </div>
+
+  {% if charts %}
+  <div class="section">
+    <div class="section-hdr">
+      <div class="section-title">📈 Analytics Charts</div>
+      <div class="tab-bar" id="chart-tabs">
+        {% if charts.status_pie %}<button class="tab active" onclick="showChart('status',this)">Status</button>{% endif %}
+        {% if charts.model_bar %}<button class="tab" onclick="showChart('model',this)">Model</button>{% endif %}
+        {% if charts.match_donut %}<button class="tab" onclick="showChart('match',this)">Match Rate</button>{% endif %}
+        {% if charts.branch_bar %}<button class="tab" onclick="showChart('branch',this)">Branch</button>{% endif %}
+        {% if charts.trend_line %}<button class="tab" onclick="showChart('trend',this)">Trend</button>{% endif %}
+        {% if charts.fuel_pie %}<button class="tab" onclick="showChart('fuel',this)">Fuel</button>{% endif %}
+        {% if charts.finance_bar %}<button class="tab" onclick="showChart('finance',this)">Finance</button>{% endif %}
+      </div>
+    </div>
+    <div class="charts-grid">
+      {% if charts.status_pie %}
+      <div class="chart-card chart-view" id="cv-status">
+        <h3>📊 Status Distribution — click segment to drill</h3>
+        <div class="chart-box" id="ch-status"></div>
+      </div>
+      {% endif %}
+      {% if charts.match_donut %}
+      <div class="chart-card chart-view" id="cv-match" style="display:none">
+        <h3>🔗 Stock ↔ Customer Match Rate</h3>
+        <div class="chart-box" id="ch-match"></div>
+      </div>
+      {% endif %}
+      {% if charts.model_bar %}
+      <div class="chart-card wide chart-view" id="cv-model" style="display:none">
+        <h3>🏍️ Model / Make Distribution — click bar to drill</h3>
+        <div class="chart-box" id="ch-model"></div>
+      </div>
+      {% endif %}
+      {% if charts.branch_bar %}
+      <div class="chart-card wide chart-view" id="cv-branch" style="display:none">
+        <h3>🏢 Branch-wise Distribution — click bar to drill</h3>
+        <div class="chart-box" id="ch-branch"></div>
+      </div>
+      {% endif %}
+      {% if charts.trend_line %}
+      <div class="chart-card wide chart-view" id="cv-trend" style="display:none">
+        <h3>📈 Monthly Trend</h3>
+        <div class="chart-box" id="ch-trend"></div>
+      </div>
+      {% endif %}
+      {% if charts.fuel_pie %}
+      <div class="chart-card chart-view" id="cv-fuel" style="display:none">
+        <h3>⛽ Fuel Type Distribution</h3>
+        <div class="chart-box" id="ch-fuel"></div>
+      </div>
+      {% endif %}
+      {% if charts.finance_bar %}
+      <div class="chart-card wide chart-view" id="cv-finance" style="display:none">
+        <h3>🏦 Financier Distribution</h3>
+        <div class="chart-box" id="ch-finance"></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="section">
+    <div class="section-hdr">
+      <div class="section-title">📋 Full Dataset <small>({{ displayed_rows }} of {{ total_rows }} rows)</small></div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchMainView('merged',this)">🔗 Merged</button>
+        <button class="tab" onclick="switchMainView('stock',this)">📦 Stock</button>
+        <button class="tab" onclick="switchMainView('customer',this)">👥 Customers</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <div class="search-row">
+        <input id="main-search" type="text" placeholder="🔍 Search across all columns …" oninput="handleMainSearch(this.value)"/>
+        <span id="search-count"></span>
+        <button class="btn btn-outline btn-sm" onclick="clearMainSearch()">✕ Clear</button>
+      </div>
+      <div id="main-table"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const ALL_COLUMNS   = {{ columns       | tojson }};
+const ALL_DATA      = {{ data          | tojson }};
+const DETECTED_COLS = {{ detected_cols | tojson }};
+const JOIN_INFO     = {{ join_info     | tojson }};
+const ALL_KPIS      = {{ kpis          | tojson }};
+const CHARTS        = {{ charts        | tojson }};
+
+let mainTable = null;
+let drillTable = null;
+let drillCurrentData = [];
+let rmColName = null;
+let allRmData = {};
+
+console.log('Dashboard data:', {
+  rows: ALL_DATA?.length || 0,
+  columns: ALL_COLUMNS?.length || 0,
+  detected: DETECTED_COLS,
+  kpis: ALL_KPIS
+});
+
+const PLOTLY_CFG = { responsive: true, displayModeBar: false };
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!ALL_DATA || ALL_DATA.length === 0) {
+    const warn = document.getElementById('data-warn');
+    if (warn) warn.style.display = 'block';
+  }
+
+  if (CHARTS?.status_pie) renderPlotly('ch-status', CHARTS.status_pie);
+  if (CHARTS?.match_donut) renderPlotly('ch-match', CHARTS.match_donut);
+  if (CHARTS?.model_bar) renderPlotly('ch-model', CHARTS.model_bar);
+  if (CHARTS?.branch_bar) renderPlotly('ch-branch', CHARTS.branch_bar);
+  if (CHARTS?.trend_line) renderPlotly('ch-trend', CHARTS.trend_line);
+  if (CHARTS?.fuel_pie) renderPlotly('ch-fuel', CHARTS.fuel_pie);
+  if (CHARTS?.finance_bar) renderPlotly('ch-finance', CHARTS.finance_bar);
+
+  setTimeout(setupChartDrillClicks, 250);
+  buildMainTable(ALL_DATA, ALL_COLUMNS);
+  buildRmSection();
+});
+
+function renderPlotly(divId, jsonStr) {
+  if (!jsonStr || jsonStr === '{}' || jsonStr === 'null') return;
+  try {
+    const fig = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+    Plotly.react(divId, fig.data, fig.layout, PLOTLY_CFG);
+  } catch (e) {
+    console.warn('Chart render error:', divId, e);
+  }
+}
+
+function setupChartDrillClicks() {
+  const chartMap = {
+    'ch-status':  { col: DETECTED_COLS?.status, type: 'status' },
+    'ch-model':   { col: DETECTED_COLS?.model, type: 'model' },
+    'ch-branch':  { col: DETECTED_COLS?.branch, type: 'branch' },
+    'ch-fuel':    { col: DETECTED_COLS?.fuel, type: 'fuel' },
+    'ch-finance': { col: DETECTED_COLS?.finance, type: 'finance' },
+  };
+
+  Object.entries(chartMap).forEach(([divId, cfg]) => {
+    const el = document.getElementById(divId);
+    if (!el || !cfg.col || !el.on) return;
+    el.on('plotly_click', (eventData) => {
+      if (!eventData.points || !eventData.points[0]) return;
+      const label = eventData.points[0].label || eventData.points[0].x;
+      if (!label) return;
+      drillByColumn(cfg.col, label, `${cfg.type}: ${label}`);
+    });
+  });
+
+  const matchEl = document.getElementById('ch-match');
+  if (matchEl && matchEl.on) {
+    matchEl.on('plotly_click', (eventData) => {
+      if (!eventData.points || !eventData.points[0]) return;
+      const label = eventData.points[0].label;
+      drillDown(label === 'Matched' ? 'matched' : 'unmatched', label);
+    });
+  }
+}
+
+function buildMainTable(data, cols) {
+  data = data || [];
+  cols = (cols && cols.length) ? cols : (data[0] ? Object.keys(data[0]) : []);
+
+  const columns = cols.map(c => ({
+    title: c,
+    field: c,
+    minWidth: 120,
+    headerFilter: 'input',
+    formatter: 'plaintext',
+    tooltip: true,
+  }));
+
+  if (mainTable) {
+    mainTable.destroy();
+    mainTable = null;
+  }
+
+  mainTable = new Tabulator('#main-table', {
+    data,
+    columns,
+    layout: 'fitDataFill',
+    height: 480,
+    pagination: 'local',
+    paginationSize: 50,
+    paginationSizeSelector: [25, 50, 100, 250, 500],
+    movableColumns: true,
+    resizableColumns: true,
+    placeholder: '<div class="empty-state"><div class="icon">📭</div>No records found</div>',
+  });
+
+  mainTable.on('dataFiltered', updateSearchCount);
+  updateSearchCount();
+}
+
+function updateSearchCount() {
+  if (!mainTable) return;
+  const shown = mainTable.getData('active').length;
+  const total = mainTable.getData().length;
+  const el = document.getElementById('search-count');
+  if (el) el.textContent = shown < total ? `${shown.toLocaleString()} of ${total.toLocaleString()}` : '';
+}
+
+let mainSearchTimer = null;
+function handleMainSearch(q) {
+  clearTimeout(mainSearchTimer);
+  mainSearchTimer = setTimeout(() => {
+    if (!mainTable) return;
+    if (!q) {
+      mainTable.clearFilter();
+      updateSearchCount();
+      return;
+    }
+    mainTable.setFilter(row =>
+      Object.values(row).some(v => String(v).toLowerCase().includes(q.toLowerCase()))
+    );
+    updateSearchCount();
+  }, 200);
+}
+
+function clearMainSearch() {
+  const el = document.getElementById('main-search');
+  if (el) el.value = '';
+  if (mainTable) {
+    mainTable.clearFilter();
+    updateSearchCount();
+  }
+}
+
+async function switchMainView(view, btn) {
+  document.querySelectorAll('.tab-bar:last-of-type .tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (view === 'merged') {
+    buildMainTable(ALL_DATA, ALL_COLUMNS);
+    return;
+  }
+
+  try {
+    const resp = await fetch(`/two-wheeler/${view === 'stock' ? 'stock-json' : 'customers-json'}`);
+    if (!resp.ok) throw new Error('fetch failed');
+    const d = await resp.json();
+    buildMainTable(d.data || [], d.columns || []);
+  } catch (e) {
+    console.warn('Switch view failed:', e);
+    if (view === 'stock') {
+      const stockCols = JOIN_INFO?.stock_cols || [];
+      const stockData = ALL_DATA.map(row => {
+        const r = {};
+        stockCols.forEach(c => { if (c in row) r[c] = row[c]; });
+        return r;
+      });
+      buildMainTable(stockData, stockCols);
+    } else {
+      buildMainTable(ALL_DATA, ALL_COLUMNS);
+    }
+  }
+}
+
+const RM_KEY_CANDIDATES = [
+  'rm', 'rm_name', 'rmname', 'relationshipmanager', 'relationship_manager',
+  'executive', 'executive_name', 'executivename', 'salesexecutive',
+  'sales_executive', 'agent', 'agentname', 'agent_name',
+  'dealer', 'dealername', 'dealer_name', 'assignedto', 'assigned_to',
+  'officer', 'officername', 'fieldofficer', 'field_officer',
+  'createdby', 'created_by', 'employee', 'employeename',
+];
+
+function detectRmCol(data) {
+  if (!data || !data.length) return null;
+  const keys = Object.keys(data[0]);
+  const keyLower = keys.map(k => ({ orig: k, low: k.toLowerCase().replace(/[_\s]/g, '') }));
+  for (const cand of RM_KEY_CANDIDATES) {
+    const norm = cand.toLowerCase().replace(/[_\s]/g, '');
+    const found = keyLower.find(k => k.low === norm || k.low.includes(norm));
+    if (found) return found.orig;
+  }
+  return null;
+}
+
+function buildRmSection() {
+  const grid = document.getElementById('rm-grid');
+  const totalEl = document.getElementById('rm-total');
+
+  if (!ALL_DATA || !ALL_DATA.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">📭</div>No data available</div>';
+    return;
+  }
+
+  rmColName = DETECTED_COLS?.rm || detectRmCol(ALL_DATA);
+
+  if (!rmColName) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="icon">⚠️</div>
+      <div>RM/Executive column not detected.</div>
+    </div>`;
+    return;
+  }
+
+  allRmData = {};
+  ALL_DATA.forEach(row => {
+    const rmVal = String(row[rmColName] || '').trim() || '(Unassigned)';
+    if (!allRmData[rmVal]) allRmData[rmVal] = [];
+    allRmData[rmVal].push(row);
+  });
+
+  const rmList = Object.entries(allRmData).sort((a, b) => b[1].length - a[1].length);
+  if (totalEl) totalEl.textContent = `${rmList.length} RMs`;
+
+  const colors = ['#3b82f6','#06b6d4','#22c55e','#f59e0b','#ef4444','#8b5cf6','#f97316','#14b8a6','#ec4899'];
+
+  grid.innerHTML = rmList.map(([rmName, rows], i) => {
+    const color = colors[i % colors.length];
+    const total = rows.length;
+    const pct = ((total / ALL_DATA.length) * 100).toFixed(1);
+
+    return `<div class="rm-card" onclick="drillByRM('${escapeStr(rmName)}')" data-rm="${escapeStr(rmName).toLowerCase()}" style="border-left-color:${color}">
+      <div class="rm-name" style="color:${color}">${rmName}</div>
+      <div class="rm-stats">
+        <span class="rm-stat"><strong>${total}</strong> records</span>
+        <span class="rm-stat">${pct}%</span>
+      </div>
+      <span class="rm-badge" style="background:${color}22;color:${color}">View Details ↗</span>
+    </div>`;
+  }).join('');
+}
+
+function filterRmCards(q) {
+  document.querySelectorAll('.rm-card').forEach(card => {
+    const rm = card.dataset.rm || '';
+    card.style.display = rm.includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function scrollToRMs() {
+  const el = document.getElementById('rm-section');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function normalizeText(v) {
+  return String(v || '').toLowerCase().trim().replace(/[_\s\-]+/g, ' ');
+}
+
+function findColumnByCandidates(candidates) {
+  if (!ALL_DATA || !ALL_DATA.length) return null;
+  const keys = Object.keys(ALL_DATA[0]);
+  for (const key of keys) {
+    const normKey = normalizeText(key);
+    for (const c of candidates) {
+      const normCand = normalizeText(c);
+      if (normKey === normCand || normKey.includes(normCand)) return key;
+    }
+  }
+  return null;
+}
+
+function filterRowsContains(columnName, acceptedValues) {
+  if (!columnName) return [];
+  const accepted = acceptedValues.map(v => normalizeText(v));
+  return ALL_DATA.filter(row => {
+    const value = normalizeText(row[columnName]);
+    return accepted.some(a => value.includes(a));
+  });
+}
+
+function getTodayDateStrings() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return [
+    `${yyyy}-${mm}-${dd}`,
+    `${dd}-${mm}-${yyyy}`,
+    `${dd}/${mm}/${yyyy}`,
+    `${yyyy}/${mm}/${dd}`
+  ].map(normalizeText);
+}
+
+function handleKpiClick(label) {
+  if (!ALL_DATA || !ALL_DATA.length) {
+    openDrillPanel(`📊 ${label}`, 'No data available', [], { type: 'kpi', value: label });
+    return;
+  }
+
+  const key = normalizeText(label);
+  let rows = [];
+  let meta = '';
+  const title = `📊 ${label}`;
+
+  const designationCol = findColumnByCandidates(['designation','role','employee role','emp role','position','title']);
+  const surveyStatusCol = findColumnByCandidates(['survey status','survey_done','survey done','survey']);
+  const interestStatusCol = findColumnByCandidates(['interest status','customer interest','lead status','interested']);
+  const approvalDateCol = findColumnByCandidates(['approval date','approved date','date','created date']);
+  const branchCol = DETECTED_COLS?.branch || findColumnByCandidates(['branch','branch name','location','office']);
+  const statusCol = DETECTED_COLS?.status || findColumnByCandidates(['status']);
+  const rmCol = DETECTED_COLS?.rm || findColumnByCandidates(['rm','rm name','relationship manager','executive','employee']);
+
+  if (key === 'total employees' || key === 'total stock' || key === 'total customers') {
+    rows = ALL_DATA;
+    meta = `${rows.length} total records`;
+  }
+  else if (key === 'tls' || key === 'tl') {
+    rows = filterRowsContains(designationCol, ['tl', 'tls', 'team leader']);
+    meta = `${rows.length} TL/TLS records`;
+  }
+  else if (key === 'asms' || key === 'asm') {
+    rows = filterRowsContains(designationCol, ['asm', 'asms', 'assistant sales manager']);
+    meta = `${rows.length} ASM records`;
+  }
+  else if (key === 'area heads' || key === 'area head') {
+    rows = filterRowsContains(designationCol, ['area head', 'area manager', 'zonal head']);
+    meta = `${rows.length} Area Head records`;
+  }
+  else if (key === 'today approval' || key === 'today approvals') {
+    const todayVals = getTodayDateStrings();
+    if (approvalDateCol) {
+      rows = ALL_DATA.filter(row => {
+        const rowVal = normalizeText(row[approvalDateCol]);
+        return todayVals.some(t => rowVal.includes(t));
+      });
+    }
+    meta = `${rows.length} approvals for today`;
+  }
+  else if (key === 'survey done') {
+    rows = filterRowsContains(surveyStatusCol, ['done','completed','yes','survey done']);
+    meta = `${rows.length} survey completed records`;
+  }
+  else if (key === 'interested') {
+    rows = filterRowsContains(interestStatusCol || statusCol, ['interested','hot','positive']);
+    meta = `${rows.length} interested records`;
+  }
+  else if (key === 'not interested') {
+    rows = filterRowsContains(interestStatusCol || statusCol, ['not interested','no interest','cold','negative']);
+    meta = `${rows.length} not interested records`;
+  }
+  else if (key === 'matched records' || key === 'matched') {
+    const custCols = ALL_COLUMNS.filter(c => c.endsWith('_cust'));
+    rows = custCols.length
+      ? ALL_DATA.filter(row => row[custCols[0]] && String(row[custCols[0]]).trim() !== '')
+      : ALL_DATA;
+    meta = `${rows.length} matched records`;
+  }
+  else if (key === 'unmatched') {
+    const custCols = ALL_COLUMNS.filter(c => c.endsWith('_cust'));
+    rows = custCols.length
+      ? ALL_DATA.filter(row => !row[custCols[0]] || String(row[custCols[0]]).trim() === '')
+      : [];
+    meta = `${rows.length} unmatched records`;
+  }
+  else if (key === 'branches') {
+    rows = ALL_DATA;
+    const n = branchCol ? new Set(ALL_DATA.map(r => normalizeText(r[branchCol])).filter(Boolean)).size : 0;
+    meta = branchCol ? `${n} branches · ${rows.length} total records` : `${rows.length} total records`;
+  }
+  else if (key === 'rms' || key === 'rm') {
+    if (rmCol) {
+      scrollToRMs();
+      return;
+    }
+    rows = ALL_DATA;
+    meta = `${rows.length} total records`;
+  }
+  else {
+    if (statusCol) {
+      rows = ALL_DATA.filter(row => normalizeText(row[statusCol]) === key);
+      if (rows.length) meta = `${rows.length} records with status: ${label}`;
+    }
+    if (!rows.length) {
+      rows = ALL_DATA.filter(row =>
+        Object.values(row).some(v => normalizeText(v).includes(key))
+      );
+      meta = `${rows.length} records containing "${label}"`;
+    }
+  }
+
+  if (!rows.length && ALL_DATA.length) {
+    rows = ALL_DATA;
+    meta = `⚠ No exact row-level mapping found for "${label}" — showing all ${rows.length} records`;
+  }
+
+  openDrillPanel(title, meta, rows, { type: 'kpi', value: label });
+}
+
+function drillByRM(rmName) {
+  const rows = allRmData[rmName] || [];
+  openDrillPanel(`👨‍💼 ${rmName}`, `${rows.length} records · Column: ${rmColName}`, rows, { type: 'rm', value: rmName });
+}
+
+function drillByColumn(col, value) {
+  const rows = ALL_DATA.filter(row =>
+    String(row[col] || '').trim().toLowerCase() === String(value).toLowerCase()
+  );
+  openDrillPanel(`🔍 ${value}`, `${rows.length} records · Filtered by: ${col}`, rows, { type: 'column', col, value });
+}
+
+function drillDown(key, label) {
+  handleKpiClick(label || key);
+}
+
+function openDrillPanel(title, meta, rows, context) {
+  drillCurrentData = rows || [];
+  document.getElementById('drill-title').textContent = title;
+  document.getElementById('drill-meta').textContent = meta;
+  document.getElementById('drill-overlay').style.display = 'block';
+  document.getElementById('drill-panel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  buildDrillKPIs(drillCurrentData);
+  buildDrillCharts(drillCurrentData);
+  buildDrillTable(drillCurrentData);
+
+  const s = document.getElementById('drill-search');
+  if (s) s.value = '';
+}
+
+function closeDrill() {
+  document.getElementById('drill-overlay').style.display = 'none';
+  document.getElementById('drill-panel').classList.remove('open');
+  document.body.style.overflow = '';
+  if (drillTable) {
+    drillTable.destroy();
+    drillTable = null;
+  }
+}
+
+function buildDrillKPIs(rows) {
+  const el = document.getElementById('drill-kpis');
+  if (!rows.length) {
+    el.innerHTML = '<div class="empty-state">No data</div>';
+    return;
+  }
+
+  const kpis = [];
+  kpis.push({ label: 'Total Records', value: rows.length.toLocaleString(), color: '#3b82f6' });
+
+  const statusCol = DETECTED_COLS?.status;
+  if (statusCol) {
+    const counts = {};
+    rows.forEach(r => {
+      const v = String(r[statusCol] || '').trim() || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0,4).forEach(([s,c]) => {
+      kpis.push({ label: s.slice(0,18), value: c.toLocaleString(), color: '#8b5cf6' });
+    });
+  }
+
+  const amtCol = DETECTED_COLS?.amount;
+  if (amtCol) {
+    const amounts = rows.map(r => parseFloat(r[amtCol]) || 0).filter(a => a > 0);
+    if (amounts.length) {
+      const sum = amounts.reduce((a,b) => a+b, 0);
+      const avg = sum / amounts.length;
+      kpis.push({ label: 'Total Amount', value: '₹' + formatAmt(sum), color: '#f59e0b' });
+      kpis.push({ label: 'Avg Amount', value: '₹' + formatAmt(avg), color: '#f97316' });
+    }
+  }
+
+  const branchCol = DETECTED_COLS?.branch;
+  if (branchCol) {
+    const branches = new Set(rows.map(r => String(r[branchCol] || '').trim()).filter(Boolean));
+    kpis.push({ label: 'Branches', value: branches.size, color: '#14b8a6' });
+  }
+
+  el.innerHTML = kpis.map(k => `
+    <div class="drill-kpi" style="border-top:2px solid ${k.color}">
+      <div class="lbl">${k.label}</div>
+      <div class="val" style="color:${k.color}">${k.value}</div>
+    </div>
+  `).join('');
+}
+
+function buildDrillCharts(rows) {
+  const el = document.getElementById('drill-charts');
+  el.innerHTML = '';
+  if (!rows.length) return;
+
+  const chartDefs = [];
+  const statusCol = DETECTED_COLS?.status;
+  const modelCol = DETECTED_COLS?.model;
+  const branchCol = DETECTED_COLS?.branch;
+  const fuelCol = DETECTED_COLS?.fuel;
+
+  if (statusCol) {
+    const counts = {};
+    rows.forEach(r => {
+      const v = String(r[statusCol] || '').trim() || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    if (Object.keys(counts).length > 1) chartDefs.push({ id: 'dc-status', title: '📊 Status Distribution', type: 'pie', data: counts });
+  }
+
+  if (modelCol) {
+    const counts = {};
+    rows.forEach(r => {
+      const v = String(r[modelCol] || '').trim() || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    if (Object.keys(counts).length > 1) chartDefs.push({ id: 'dc-model', title: '🏍️ Model Distribution', type: 'bar', data: counts });
+  }
+
+  if (branchCol) {
+    const counts = {};
+    rows.forEach(r => {
+      const v = String(r[branchCol] || '').trim() || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    if (Object.keys(counts).length > 1) chartDefs.push({ id: 'dc-branch', title: '🏢 Branch Distribution', type: 'bar', data: counts });
+  }
+
+  if (fuelCol) {
+    const counts = {};
+    rows.forEach(r => {
+      const v = String(r[fuelCol] || '').trim() || 'Unknown';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    if (Object.keys(counts).length > 1) chartDefs.push({ id: 'dc-fuel', title: '⛽ Fuel Type', type: 'pie', data: counts });
+  }
+
+  if (!chartDefs.length) return;
+
+  el.innerHTML = chartDefs.map(c => `
+    <div class="drill-chart-box">
+      <h4>${c.title}</h4>
+      <div class="box" id="${c.id}"></div>
+    </div>
+  `).join('');
+
+  const layout = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { family: 'DM Sans', color: '#8aa0bb', size: 11 },
+    margin: { t: 10, b: 30, l: 30, r: 10 },
+    legend: { font: { color: '#8aa0bb', size: 10 } }
+  };
+
+  chartDefs.forEach(c => {
+    const entries = Object.entries(c.data).sort((a,b) => b[1]-a[1]).slice(0,12);
+    const labels = entries.map(e => e[0]);
+    const values = entries.map(e => e[1]);
+
+    let trace, lay;
+    if (c.type === 'pie') {
+      trace = [{
+        type: 'pie',
+        labels,
+        values,
+        hole: 0.35,
+        textfont: { color: '#fff', size: 10 },
+        marker: { colors: ['#3b82f6','#06b6d4','#22c55e','#f59e0b','#ef4444','#8b5cf6','#f97316','#14b8a6'] }
+      }];
+      lay = { ...layout, showlegend: true };
+    } else {
+      trace = [{
+        type: 'bar',
+        x: labels,
+        y: values,
+        marker: {
+          color: values,
+          colorscale: [[0,'#06b6d4'],[1,'#3b82f6']],
+          line: { width: 0 }
+        }
+      }];
+      lay = {
+        ...layout,
+        xaxis: { tickangle: -30, color: '#8aa0bb', tickfont: { size: 9 } },
+        yaxis: { color: '#8aa0bb' },
+        showlegend: false
+      };
+    }
+    Plotly.newPlot(c.id, trace, lay, PLOTLY_CFG);
+  });
+}
+
+function buildDrillTable(rows) {
+  if (drillTable) {
+    drillTable.destroy();
+    drillTable = null;
+  }
+
+  const countEl = document.getElementById('drill-count');
+  if (countEl) countEl.textContent = `${rows.length.toLocaleString()} records`;
+
+  if (!rows.length) {
+    document.getElementById('drill-table').innerHTML = '<div class="empty-state"><div class="icon">📭</div>No records</div>';
+    return;
+  }
+
+  const cols = Object.keys(rows[0]).map(c => ({
+    title: c,
+    field: c,
+    minWidth: 110,
+    headerFilter: 'input',
+    formatter: 'plaintext',
+    tooltip: true,
+  }));
+
+  drillTable = new Tabulator('#drill-table', {
+    data: rows,
+    columns: cols,
+    layout: 'fitDataFill',
+    height: 380,
+    pagination: 'local',
+    paginationSize: 25,
+    paginationSizeSelector: [10,25,50,100],
+    movableColumns: true,
+    placeholder: '<div class="empty-state">No records</div>',
+  });
+
+  drillTable.on('dataFiltered', () => {
+    const n = drillTable.getData('active').length;
+    if (countEl) countEl.textContent = `${n.toLocaleString()} of ${rows.length.toLocaleString()} records`;
+  });
+}
+
+function filterDrillTable(q) {
+  if (!drillTable) return;
+  if (!q) {
+    drillTable.clearFilter();
+    return;
+  }
+  drillTable.setFilter(row =>
+    Object.values(row).some(v => String(v).toLowerCase().includes(q.toLowerCase()))
+  );
+}
+
+function downloadDrillData() {
+  if (!drillCurrentData.length) {
+    alert('No data to export');
+    return;
+  }
+  const cols = Object.keys(drillCurrentData[0]);
+  const rows = drillCurrentData.map(r => cols.map(c => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(','));
+  const csv = [cols.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `drill_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+const chartTabMap = {
+  status:'cv-status', model:'cv-model', match:'cv-match',
+  branch:'cv-branch', trend:'cv-trend', fuel:'cv-fuel', finance:'cv-finance'
+};
+
+function showChart(key, btn) {
+  document.querySelectorAll('#chart-tabs .tab').forEach(t => t.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  Object.entries(chartTabMap).forEach(([k, divId]) => {
+    const el = document.getElementById(divId);
+    if (el) el.style.display = k === key ? '' : 'none';
+  });
+  setTimeout(() => {
+    const plot = document.getElementById('ch-' + key);
+    if (plot && window.Plotly) Plotly.Plots.resize(plot);
+  }, 60);
+}
+
+async function refreshData() {
+  const btn = document.getElementById('refresh-btn');
+  btn.innerHTML = '<span class="loading-spinner"></span> Refreshing…';
+  btn.disabled = true;
+  try {
+    await fetch('/api/two-wheeler/refresh');
+    location.reload();
+  } catch (e) {
+    btn.innerHTML = '🔄 Refresh';
+    btn.disabled = false;
+  }
+}
+
+function formatAmt(n) {
+  if (n >= 10000000) return (n/10000000).toFixed(1) + 'Cr';
+  if (n >= 100000) return (n/100000).toFixed(1) + 'L';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return Number(n || 0).toFixed(0);
+}
+
+function escapeStr(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDrill();
+});
+</script>
+
+</body>
+</html>

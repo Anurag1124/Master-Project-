@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{{ module_name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:#080e1a; --surface:#0e1829; --surface2:#111f35;
+  --glass:rgba(255,255,255,0.04); --glass-b:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.13);
+  --text:#e8edf5; --muted:#5a7090; --muted2:#8aa0bb;
+  --green:#22c55e; --green-g:linear-gradient(135deg,#22c55e,#4ade80);
+  --green-glow:rgba(34,197,94,0.25);
+  --red:#ef4444;   --red-g:linear-gradient(135deg,#ef4444,#f87171);
+  --red-glow:rgba(239,68,68,0.25);
+  --orange:#f97316; --orange-g:linear-gradient(135deg,#f97316,#fb923c);
+  --orange-glow:rgba(249,115,22,0.25);
+  --blue:#3b82f6;  --blue-g:linear-gradient(135deg,#3b82f6,#60a5fa);
+  --blue-glow:rgba(59,130,246,0.25);
+  --cyan:#06b6d4;  --cyan-g:linear-gradient(135deg,#06b6d4,#22d3ee);
+  --cyan-glow:rgba(6,182,212,0.25);
+  --radius:16px; --radius-sm:10px;
+}
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+}
+
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 0%,rgba(59,130,246,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 80%,rgba(20,184,166,0.10) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(6,182,212,0.05) 0%,transparent 60%);
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position:sticky; top:0; z-index:200;
+  background:rgba(8,14,26,0.88); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border); padding:0 32px; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+.brand {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--text);
+}
+
+.brand-icon {
+  width:38px; height:38px; border-radius:10px;
+  background:var(--cyan-g); display:flex; align-items:center;
+  justify-content:center; font-size:18px;
+  box-shadow:0 0 20px var(--cyan-glow);
+}
+
+.btn-back {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;
+  background:rgba(6,182,212,0.1); color:#22d3ee;
+  border:1px solid rgba(6,182,212,0.25); text-decoration:none;
+  transition:all 0.2s;
+}
+.btn-back:hover { background:rgba(6,182,212,0.2); transform:translateX(-2px); }
+
+.topbar-center {
+  display:flex; align-items:center; gap:8px;
+}
+
+.tab-btn {
+  padding:7px 18px; border-radius:8px; border:1px solid var(--border2);
+  background:var(--glass); color:var(--muted2);
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+  cursor:pointer; text-decoration:none; transition:all 0.2s; white-space:nowrap;
+}
+.tab-btn:hover { border-color:var(--cyan); color:var(--text); background:rgba(6,182,212,0.1); }
+.tab-btn.active {
+  background:var(--cyan-g); border-color:transparent;
+  color:#fff; font-weight:600; box-shadow:0 4px 16px var(--cyan-glow);
+}
+
+.topbar-right { display:flex; align-items:center; gap:12px; }
+
+.topbar-stat {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:8px; border:1px solid var(--border2);
+  background:var(--glass); font-size:13px; color:var(--muted2);
+}
+.topbar-stat strong { color:var(--text); font-weight:600; }
+
+.user-badge {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:8px; border:1px solid var(--border2);
+  background:var(--glass); font-size:13px; color:var(--muted2);
+}
+
+.btn-export {
+  display:flex; align-items:center; gap:8px;
+  background:var(--green-g); color:#fff; border:none;
+  padding:10px 20px; border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600;
+  cursor:pointer; text-decoration:none;
+  box-shadow:0 4px 20px rgba(34,197,94,0.3);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.btn-export:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(34,197,94,0.4); }
+
+.btn-logout {
+  display:flex; align-items:center; gap:6px;
+  padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600;
+  background:rgba(239,68,68,0.1); color:#ef4444;
+  border:1px solid rgba(239,68,68,0.25); text-decoration:none;
+  transition:all 0.2s;
+}
+.btn-logout:hover { background:rgba(239,68,68,0.2); }
+
+/* ── MAIN ── */
+.main { position:relative; z-index:1; padding:28px 32px; max-width:1500px; margin:0 auto; }
+
+.date-label {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 16px; border-radius:20px;
+  background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.25);
+  color:#22d3ee; font-size:13px; font-weight:500; margin-bottom:20px;
+}
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:16px; margin-bottom:24px;
+}
+
+.kpi-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:22px 20px 0;
+  overflow:hidden; position:relative;
+  display:flex; flex-direction:column; min-height:148px;
+  transition:transform 0.2s, box-shadow 0.2s;
+  animation:fadeUp 0.5s ease both;
+}
+.kpi-card:nth-child(1){animation-delay:.05s}
+.kpi-card:nth-child(2){animation-delay:.10s}
+.kpi-card:nth-child(3){animation-delay:.15s}
+.kpi-card:nth-child(4){animation-delay:.20s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.kpi-card:hover{transform:translateY(-3px)}
+.kpi-blue:hover  {box-shadow:0 12px 40px var(--blue-glow)}
+.kpi-green:hover {box-shadow:0 12px 40px var(--green-glow)}
+.kpi-red:hover   {box-shadow:0 12px 40px var(--red-glow)}
+.kpi-orange:hover{box-shadow:0 12px 40px var(--orange-glow)}
+
+.kpi-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.kpi-blue::before  {background:var(--blue-g)}
+.kpi-green::before {background:var(--green-g)}
+.kpi-red::before   {background:var(--red-g)}
+.kpi-orange::before{background:var(--orange-g)}
+
+.kpi-header{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.kpi-icon {
+  width:42px; height:42px; border-radius:11px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.kpi-blue   .kpi-icon{background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3)}
+.kpi-green  .kpi-icon{background:rgba(34,197,94,0.15);  border:1px solid rgba(34,197,94,0.3)}
+.kpi-red    .kpi-icon{background:rgba(239,68,68,0.15);  border:1px solid rgba(239,68,68,0.3)}
+.kpi-orange .kpi-icon{background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3)}
+
+.kpi-meta{flex:1}
+.kpi-label {
+  font-size:12px; font-weight:600; letter-spacing:0.5px;
+  text-transform:uppercase; margin-bottom:6px;
+}
+.kpi-blue   .kpi-label{color:var(--blue)}
+.kpi-green  .kpi-label{color:var(--green)}
+.kpi-red    .kpi-label{color:var(--red)}
+.kpi-orange .kpi-label{color:var(--orange)}
+
+.kpi-value {
+  font-family:'Syne',sans-serif; font-size:38px;
+  font-weight:800; line-height:1; letter-spacing:-2px;
+}
+.kpi-blue   .kpi-value{color:var(--blue)}
+.kpi-green  .kpi-value{color:var(--green)}
+.kpi-red    .kpi-value{color:var(--red)}
+.kpi-orange .kpi-value{color:var(--orange)}
+
+.kpi-sparkline{margin-top:auto; width:100%; height:52px; display:block}
+
+/* ── PRODUCTS SECTION ── */
+.products-section {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px; margin-bottom:24px;
+  animation:fadeUp 0.5s 0.2s ease both;
+}
+.products-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border2);
+}
+.products-title {
+  font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--text);
+  display:flex; align-items:center; gap:10px;
+}
+.products-subtitle { font-size:12px; color:var(--muted2); font-weight:500; }
+
+.products-grid {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+  gap:16px; max-height:500px; overflow-y:auto; padding-right:8px;
+}
+
+.product-card {
+  background:var(--glass); border:1px solid var(--border2);
+  border-radius:12px; padding:18px; cursor:pointer;
+  transition:all 0.3s; position:relative; overflow:hidden;
+}
+.product-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--cyan), var(--blue));
+  opacity:0; transition:opacity 0.3s;
+}
+.product-card:hover {
+  border-color:var(--cyan); transform:translateY(-4px);
+  box-shadow:0 12px 32px rgba(6,182,212,0.2);
+}
+.product-card:hover::before { opacity:1; }
+.product-card.active {
+  border-color:var(--cyan); background:rgba(6,182,212,0.08);
+  box-shadow:0 0 24px var(--cyan-glow);
+}
+.product-card.active::before { opacity:1; }
+
+.product-name {
+  font-family:'Syne',sans-serif; font-weight:700; font-size:15px;
+  color:var(--text); margin-bottom:14px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.product-metrics {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;
+}
+.product-metric {
+  background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05);
+  border-radius:8px; padding:10px; text-align:center;
+}
+.product-metric-label {
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.5px; color:var(--muted2); margin-bottom:4px;
+}
+.product-metric-value {
+  font-family:'Syne',sans-serif; font-size:20px; font-weight:800; color:var(--text);
+}
+.product-metric.visited .product-metric-label { color:var(--green); }
+.product-metric.visited .product-metric-value { color:var(--green); }
+.product-metric.open    .product-metric-label { color:var(--red); }
+.product-metric.open    .product-metric-value { color:var(--red); }
+.product-metric.total   .product-metric-label { color:var(--cyan); }
+.product-metric.total   .product-metric-value { color:var(--cyan); }
+.product-metric.percent .product-metric-label { color:var(--orange); }
+.product-metric.percent .product-metric-value { color:var(--orange); font-size:18px; }
+
+.product-footer {
+  font-size:11px; color:var(--muted2); padding-top:10px;
+  border-top:1px solid rgba(255,255,255,0.05);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.product-percent-bar {
+  height:4px; background:rgba(255,255,255,0.05);
+  border-radius:2px; margin-top:8px; overflow:hidden;
+}
+.product-percent-fill {
+  height:100%; background:var(--cyan-g); border-radius:2px; transition:width 0.5s ease;
+}
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:14px 18px;
+  display:flex; align-items:flex-end; gap:12px;
+  margin-bottom:20px; flex-wrap:wrap;
+  animation:fadeUp 0.5s 0.25s ease both;
+}
+.filter-group { display:flex; align-items:flex-end; gap:10px; flex:1; flex-wrap:wrap; }
+
+.filter-wrap { position:relative; display:flex; align-items:center; }
+.filter-icon { position:absolute; left:12px; color:var(--muted); pointer-events:none; display:flex; }
+.filter-select {
+  padding:9px 32px 9px 36px; border:1px solid var(--border2);
+  border-radius:var(--radius-sm); font-family:'DM Sans',sans-serif;
+  font-size:13.5px; color:var(--muted2); background:var(--glass);
+  cursor:pointer; appearance:none; min-width:150px;
+  transition:border-color 0.2s, background 0.2s;
+}
+.filter-select:focus { outline:none; border-color:var(--cyan); background:var(--surface2); color:var(--text); }
+.filter-caret { position:absolute; right:11px; color:var(--muted); pointer-events:none; font-size:10px; }
+
+.date-field-wrap { display:flex; flex-direction:column; gap:4px; }
+.date-field-label {
+  font-size:11px; font-weight:600; text-transform:uppercase;
+  color:var(--muted2); letter-spacing:0.5px;
+}
+.date-field {
+  padding:9px 12px; border:1px solid var(--border2); border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif; font-size:13.5px;
+  color:var(--muted2); background:var(--glass); min-width:140px;
+  transition:border-color 0.2s; cursor:text;
+}
+.date-field:focus { outline:none; border-color:var(--cyan); background:var(--surface2); color:var(--text); }
+
+.search-wrap {
+  flex:1; min-width:220px; position:relative; display:flex; align-items:center;
+}
+.search-icon { position:absolute; left:12px; color:var(--muted); pointer-events:none; }
+.search-input {
+  width:100%; border:1px solid var(--border2); border-radius:var(--radius-sm);
+  padding:9px 14px 9px 38px; font-family:'DM Sans',sans-serif;
+  font-size:13.5px; color:var(--text); background:var(--glass);
+  transition:border-color 0.2s, background 0.2s;
+}
+.search-input::placeholder { color:var(--muted); }
+.search-input:focus { outline:none; border-color:var(--cyan); background:var(--surface2); }
+
+.btn-clear {
+  display:flex; align-items:center; gap:6px;
+  padding:9px 14px; border-radius:var(--radius-sm);
+  border:1px solid var(--border2); background:var(--glass);
+  color:var(--muted2); font-family:'DM Sans',sans-serif;
+  font-size:12.5px; font-weight:500; cursor:pointer; transition:all 0.15s; white-space:nowrap;
+}
+.btn-clear:hover { border-color:var(--red); color:var(--red); background:rgba(239,68,68,0.08); }
+
+/* ── TABLE ── */
+.table-box {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  animation:fadeUp 0.5s 0.35s ease both;
+}
+.table-header {
+  padding:16px 20px; display:flex; align-items:center;
+  justify-content:space-between; border-bottom:1px solid var(--border);
+}
+.table-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--text); }
+.table-count {
+  font-size:12px; color:var(--muted2); background:var(--glass-b);
+  border:1px solid var(--border2); padding:4px 10px; border-radius:20px;
+}
+.table-scroll { overflow-x:auto; }
+
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+thead tr { background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border2); }
+thead th {
+  padding:13px 18px; text-align:left; font-size:11.5px; font-weight:600;
+  letter-spacing:0.6px; text-transform:uppercase; color:var(--muted2); white-space:nowrap;
+}
+tbody tr { border-bottom:1px solid rgba(255,255,255,0.04); transition:background 0.15s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:rgba(255,255,255,0.03); }
+tbody td { padding:13px 18px; vertical-align:middle; color:var(--text); }
+
+.borrower-name { font-weight:600; color:var(--text); }
+.emp-id { font-size:12.5px; color:var(--muted2); }
+.mobile-num { font-size:13px; color:var(--muted2); letter-spacing:0.3px; }
+.date-cell { color:var(--muted2); font-size:12.5px; }
+.dash { color:var(--muted); }
+.remark { font-size:12.5px; color:var(--muted2); max-width:220px; word-break:break-word; }
+
+.status-pill {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:5px 13px; border-radius:20px;
+  font-size:12.5px; font-weight:600; white-space:nowrap;
+}
+.status-pill .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.pill-action { background:rgba(34,197,94,0.13); color:#4ade80; border:1px solid rgba(34,197,94,0.3); }
+.pill-action .dot { background:var(--green); box-shadow:0 0 6px var(--green); }
+.pill-open { background:rgba(239,68,68,0.13); color:#f87171; border:1px solid rgba(239,68,68,0.3); }
+.pill-open .dot { background:var(--red); box-shadow:0 0 6px var(--red); }
+.pill-pending { background:rgba(249,115,22,0.13); color:#fb923c; border:1px solid rgba(249,115,22,0.3); }
+.pill-pending .dot { background:var(--orange); box-shadow:0 0 6px var(--orange); }
+
+.badge-bucket  { display:inline-flex; padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:700; background:rgba(249,115,22,0.12); color:#fb923c; border:1px solid rgba(249,115,22,0.25); }
+.badge-venue   { display:inline-flex; padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:600; background:rgba(59,130,246,0.12); color:#60a5fa; border:1px solid rgba(59,130,246,0.25); }
+.badge-product { display:inline-flex; padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:600; background:rgba(6,182,212,0.12); color:#22d3ee; border:1px solid rgba(6,182,212,0.25); }
+
+/* ── PAGINATION ── */
+.table-footer {
+  padding:14px 20px; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  color:var(--muted2); font-size:13px;
+}
+.pagination { display:flex; align-items:center; gap:5px; }
+.pg-btn {
+  width:34px; height:34px; border-radius:8px; border:1px solid var(--border2);
+  background:var(--glass); display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:13px; font-family:'DM Sans',sans-serif;
+  font-weight:500; color:var(--muted2); transition:all 0.15s;
+}
+.pg-btn:hover { border-color:var(--cyan); color:var(--text); background:rgba(6,182,212,0.1); }
+.pg-btn.active { background:var(--cyan-g); border-color:transparent; color:#fff; font-weight:700; }
+.pg-btn:disabled { opacity:0.35; cursor:default; pointer-events:none; }
+
+/* ── INFO BAR ── */
+.info-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  font-size:12px; color:var(--muted2); margin-bottom:16px;
+}
+.info-chip {
+  padding:4px 12px; border-radius:6px;
+  background:rgba(6,182,212,0.1); border:1px solid rgba(6,182,212,0.25); color:#22d3ee;
+}
+
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(255,255,255,0.1); border-radius:3px; }
+
+@media(max-width:900px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:600px) {
+  .kpi-grid { grid-template-columns:repeat(2,1fr); }
+  .main { padding:16px; }
+  .topbar { padding:0 16px; }
+  .topbar-center { display:none; }
+  .products-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ════════════════════════════════════════════════════ -->
+<nav class="topbar">
+  <div class="brand">
+    <a href="{{ back_url }}" class="btn-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Back
+    </a>
+    <div class="brand-icon">👥</div>
+    Visit Report
+  </div>
+
+  <div class="topbar-center">
+    <a href="/collection/visit-report"          class="tab-btn {% if report_type=='today'    %}active{% endif %}">📅 Today</a>
+    <a href="/collection/visit-report/monthly"  class="tab-btn {% if report_type=='monthly'  %}active{% endif %}">📆 Monthly</a>
+    <a href="/collection/visit-report/products" class="tab-btn {% if report_type=='products' %}active{% endif %}">📦 Products</a>
+  </div>
+
+  <div class="topbar-right">
+    <div class="user-badge">
+      👤 {{ employee_name }}{% if is_admin %} &nbsp;·&nbsp; <span style="color:#fbbf24;">👑 Admin</span>{% endif %}
+    </div>
+    <div class="topbar-stat">
+      Total &nbsp;<strong>{{ kpis.get('Total',0) | int }}</strong>
+    </div>
+    <a href="/download/collection_visit" class="btn-export">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="11" x2="12" y2="17"/>
+        <polyline points="9 14 12 17 15 14"/>
+      </svg>
+      Export Excel
+    </a>
+    <a href="/logout" class="btn-logout">🚪 Logout</a>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- Date label -->
+  <div class="date-label">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="3" y="4" width="18" height="18" rx="2"/>
+      <line x1="16" y1="2" x2="16" y2="6"/>
+      <line x1="8"  y1="2" x2="8"  y2="6"/>
+      <line x1="3"  y1="10" x2="21" y2="10"/>
+    </svg>
+    {{ current_date }}
+    {% if report_type == 'today' %} — Today's Visits
+    {% elif report_type == 'monthly' %} — Monthly Visits
+    {% else %} — Product-wise Analysis
+    {% endif %}
+  </div>
+
+  <!-- ── KPI CARDS ── -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-header">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-meta">
+          <div class="kpi-label">Total</div>
+          <div class="kpi-value">{{ "{:,}".format(kpis.get('Total', 0) | int) }}</div>
+        </div>
+      </div>
+      <svg class="kpi-sparkline" viewBox="0 0 220 52" preserveAspectRatio="none">
+        <defs><linearGradient id="g-b" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0,42 C30,38 60,28 90,26 C120,24 150,16 180,14 C200,12 210,18 220,12" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0,42 C30,38 60,28 90,26 C120,24 150,16 180,14 C200,12 210,18 220,12 L220,52 L0,52Z" fill="url(#g-b)"/>
+      </svg>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-header">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-meta">
+          <div class="kpi-label">Visited (Action)</div>
+          <div class="kpi-value">{{ "{:,}".format(kpis.get('Visited', 0) | int) }}</div>
+        </div>
+      </div>
+      <svg class="kpi-sparkline" viewBox="0 0 220 52" preserveAspectRatio="none">
+        <defs><linearGradient id="g-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0,40 C30,36 60,28 90,24 C120,20 150,14 180,10 C200,8 210,12 220,8" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0,40 C30,36 60,28 90,24 C120,20 150,14 180,10 C200,8 210,12 220,8 L220,52 L0,52Z" fill="url(#g-g)"/>
+      </svg>
+    </div>
+
+    <div class="kpi-card kpi-red">
+      <div class="kpi-header">
+        <div class="kpi-icon">❌</div>
+        <div class="kpi-meta">
+          <div class="kpi-label">Not Visited (Open)</div>
+          <div class="kpi-value">{{ "{:,}".format(kpis.get('Not Visited', 0) | int) }}</div>
+        </div>
+      </div>
+      <svg class="kpi-sparkline" viewBox="0 0 220 52" preserveAspectRatio="none">
+        <defs><linearGradient id="g-r" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ef4444" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0,30 C30,28 60,36 90,30 C120,24 150,20 180,16 C200,14 210,18 220,12" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0,30 C30,28 60,36 90,30 C120,24 150,20 180,16 C200,14 210,18 220,12 L220,52 L0,52Z" fill="url(#g-r)"/>
+      </svg>
+    </div>
+
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-header">
+        <div class="kpi-icon">⏳</div>
+        <div class="kpi-meta">
+          <div class="kpi-label">Pending</div>
+          <div class="kpi-value">{{ "{:,}".format(kpis.get('Pending', 0) | int) }}</div>
+        </div>
+      </div>
+      <svg class="kpi-sparkline" viewBox="0 0 220 52" preserveAspectRatio="none">
+        <defs><linearGradient id="g-o" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f97316" stop-opacity="0.3"/>
+          <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0,38 C30,34 60,28 90,30 C120,32 150,18 180,16 C200,14 210,10 220,8" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M0,38 C30,34 60,28 90,30 C120,32 150,18 180,16 C200,14 210,10 220,8 L220,52 L0,52Z" fill="url(#g-o)"/>
+      </svg>
+    </div>
+
+  </div>
+
+  <!-- ── PRODUCTS CARDS (products tab only) ── -->
+  {% if report_type == 'products' and product_stats %}
+  <div class="products-section">
+    <div class="products-header">
+      <h3 class="products-title">📦 Product-wise Deep Analysis</h3>
+      <span class="products-subtitle">Click any product to filter the table</span>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      {% for stat in product_stats %}
+      <div class="product-card" onclick="filterByProduct('{{ stat.product }}')" data-product="{{ stat.product }}">
+        <div class="product-name" title="{{ stat.product }}">{{ stat.product }}</div>
+        <div class="product-metrics">
+          <div class="product-metric total">
+            <div class="product-metric-label">Total</div>
+            <div class="product-metric-value">{{ "{:,}".format(stat.total) }}</div>
+          </div>
+          <div class="product-metric visited">
+            <div class="product-metric-label">Action</div>
+            <div class="product-metric-value">{{ stat.visited }}</div>
+          </div>
+          <div class="product-metric open">
+            <div class="product-metric-label">Open</div>
+            <div class="product-metric-value">{{ stat.not_visited }}</div>
+          </div>
+          <div class="product-metric percent">
+            <div class="product-metric-label">% Done</div>
+            <div class="product-metric-value">{{ stat.visited_pct }}%</div>
+          </div>
+        </div>
+        <div class="product-footer">
+          <span>{{ stat.visited }} / {{ stat.total }} completed</span>
+          <span style="color:var(--cyan);font-weight:600;">{{ stat.count_pct }}% of total</span>
+        </div>
+        <div class="product-percent-bar">
+          <div class="product-percent-fill" style="width:{{ stat.visited_pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── FILTER BAR ── -->
+  <div class="filter-bar">
+    <div class="filter-group">
+
+      <!-- Date From -->
+      <div class="date-field-wrap">
+        <span class="date-field-label">From Date</span>
+        <input type="date" class="date-field" id="dateFrom"/>
+      </div>
+
+      <!-- Date To -->
+      <div class="date-field-wrap">
+        <span class="date-field-label">To Date</span>
+        <input type="date" class="date-field" id="dateTo"/>
+      </div>
+
+      <!-- Product filter (products tab only) -->
+      {% if report_type == 'products' and product_stats %}
+      <div class="filter-wrap">
+        <span class="filter-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </span>
+        <select class="filter-select" id="productFilter">
+          <option value="">All Products</option>
+          {% for stat in product_stats %}
+          <option value="{{ stat.product }}">{{ stat.product }}</option>
+          {% endfor %}
+        </select>
+        <span class="filter-caret">▼</span>
+      </div>
+      {% endif %}
+
+      <!-- Status filter -->
+      <div class="filter-wrap">
+        <span class="filter-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+        </span>
+        <select class="filter-select" id="statusFilter">
+          <option value="">All Status</option>
+          <option value="action">✅ Action (Visited)</option>
+          <option value="open">❌ Open (Not Visited)</option>
+        </select>
+        <span class="filter-caret">▼</span>
+      </div>
+
+      <!-- Clear -->
+      <button class="btn-clear" id="clearFilters">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search name, mobile, emp id…"/>
+    </div>
+  </div>
+
+  <!-- ── INFO BAR ── -->
+  <div class="info-bar">
+    <span id="dateInfo" style="display:none;">
+      📅 Filtered: <strong id="dateRange"></strong>
+    </span>
+    <span class="info-chip">
+      Data range: <strong id="dataRange">calculating…</strong>
+    </span>
+    <span style="color:var(--muted2);">
+      Showing <strong id="visibleCount" style="color:#22d3ee;">{{ displayed_rows }}</strong>
+      of <strong style="color:#22d3ee;">{{ "{:,}".format(total_rows) }}</strong>
+    </span>
+  </div>
+
+  <!-- ── TABLE ── -->
+  <div class="table-box">
+    <div class="table-header">
+      <span class="table-title">
+        {% if report_type == 'today' %}📅 Today's Visit Records
+        {% elif report_type == 'monthly' %}📆 Monthly Visit Records
+        {% else %}📦 Product-wise Visit Records
+        {% endif %}
+      </span>
+      <span class="table-count" id="tableCount">{{ data|length }} entries</span>
+    </div>
+    <div class="table-scroll">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          {% for row in data %}
+          {% set status_val = '' %}
+          {% if status_column and status_column in row %}
+            {% set status_val = row[status_column] | string | lower | trim %}
+          {% endif %}
+          {% set product_val = '' %}
+          {% for col in columns %}
+            {% if 'product' in col | lower %}
+              {% set product_val = row[col] | string | lower | trim %}
+            {% endif %}
+          {% endfor %}
+          <tr
+            data-status="{{ status_val }}"
+            data-product="{{ product_val }}"
+          >
+            <td style="color:var(--muted);font-size:12px;">{{ loop.index }}</td>
+            {% for col in columns %}
+            <td>
+              {% set val = row[col] | string %}
+              {% if status_column and col == status_column %}
+                {% set vl = val | lower | trim %}
+                {% if vl == 'action' %}
+                  <span class="status-pill pill-action"><span class="dot"></span>Action</span>
+                {% elif vl == 'open' %}
+                  <span class="status-pill pill-open"><span class="dot"></span>Open</span>
+                {% elif val and val not in ('','nan') %}
+                  <span class="status-pill pill-pending"><span class="dot"></span>{{ val }}</span>
+                {% else %}
+                  <span class="dash">—</span>
+                {% endif %}
+              {% elif 'date' in col | lower %}
+                {% if val and val not in ('','nan') %}
+                  <span class="date-cell">{{ val }}</span>
+                {% else %}
+                  <span class="dash">—</span>
+                {% endif %}
+              {% elif col in ('BorrowerName','Name','CustomerName') %}
+                <span class="borrower-name">{{ val if val not in ('','nan') else '—' }}</span>
+              {% elif col in ('EmpID','EmployeeID','EmployeeCode') %}
+                <span class="emp-id">{{ val if val not in ('','nan') else '—' }}</span>
+              {% elif col in ('BorrowerMobile','Mobile','Phone') %}
+                <span class="mobile-num">{{ val if val not in ('','nan') else '—' }}</span>
+              {% elif 'product' in col | lower %}
+                {% if val and val not in ('','nan') %}
+                  <span class="badge-product">{{ val }}</span>
+                {% else %}
+                  <span class="dash">—</span>
+                {% endif %}
+              {% elif 'venue' in col | lower or 'location' in col | lower %}
+                {% if val and val not in ('','nan') %}
+                  <span class="badge-venue">{{ val }}</span>
+                {% else %}
+                  <span class="dash">—</span>
+                {% endif %}
+              {% elif 'bucket' in col | lower %}
+                {% if val and val not in ('','nan') %}
+                  <span class="badge-bucket">{{ val }}</span>
+                {% else %}
+                  <span class="dash">—</span>
+                {% endif %}
+              {% elif 'remark' in col | lower or 'note' in col | lower %}
+                <span class="remark">{{ '—' if val in ('','nan') else val }}</span>
+              {% else %}
+                {{ '—' if val in ('','nan') else val }}
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-footer">
+      <span id="paginationInfo"></span>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const PER_PAGE = 15;
+  let page = 1;
+
+  const allRows = Array.from(document.querySelectorAll('#tableBody tr'));
+
+  /* ── Find date column index ── */
+  const headers = Array.from(document.querySelectorAll('#mainTable thead th'));
+  let dateColumnIndex = -1;
+  headers.forEach((th, idx) => {
+    const txt = th.textContent.toLowerCase();
+    if (txt.includes('amountdeposit') || txt.includes('visitdate') ||
+        txt.includes('actiondate')    || txt.includes('updatedate')) {
+      if (dateColumnIndex === -1) dateColumnIndex = idx - 1; // -1 for # column
+    }
+  });
+  // fallback: any "date" header
+  if (dateColumnIndex === -1) {
+    headers.forEach((th, idx) => {
+      if (idx > 0 && th.textContent.toLowerCase().includes('date') && dateColumnIndex === -1) {
+        dateColumnIndex = idx - 1;
+      }
+    });
+  }
+
+  /* ── Pre-cache row data ── */
+  const rawData = {{ data | tojson }};
+  const columns = {{ columns | tojson }};
+
+  allRows.forEach((r, i) => {
+    r._status  = (r.dataset.status  || '').trim();
+    r._product = (r.dataset.product || '').trim();
+    r._text    = r.textContent.toLowerCase();
+    r._rec     = rawData[i] || {};
+
+    // extract date
+    let d = '';
+    if (dateColumnIndex >= 0 && columns[dateColumnIndex]) {
+      const colName = columns[dateColumnIndex];
+      d = String(r._rec[colName] || '');
+      const m = d.match(/(\d{4}-\d{2}-\d{2})/);
+      d = m ? m[1] : '';
+    }
+    r._date = d;
+  });
+
+  /* ── Date range from data ── */
+  const dates = allRows.map(r => r._date).filter(Boolean).sort();
+  if (dates.length) {
+    document.getElementById('dataRange').textContent =
+      dates[0] + ' → ' + dates[dates.length - 1];
+  } else {
+    document.getElementById('dataRange').textContent = 'N/A';
+  }
+
+  let filtered = allRows.slice();
+
+  const elSearch   = document.getElementById('searchInput');
+  const elStatus   = document.getElementById('statusFilter');
+  const elProduct  = document.getElementById('productFilter');
+  const elDateFrom = document.getElementById('dateFrom');
+  const elDateTo   = document.getElementById('dateTo');
+  const elInfo     = document.getElementById('paginationInfo');
+  const elCount    = document.getElementById('tableCount');
+  const elPag      = document.getElementById('pagination');
+  const elDateInfo = document.getElementById('dateInfo');
+  const elDateRange = document.getElementById('dateRange');
+  const elVisible  = document.getElementById('visibleCount');
+
+  function applyFilters() {
+    const q        = elSearch.value.toLowerCase().trim();
+    const status   = elStatus.value.toLowerCase();
+    const product  = elProduct ? elProduct.value.toLowerCase() : '';
+    const dateFrom = elDateFrom.value;
+    const dateTo   = elDateTo.value;
+
+    filtered = allRows.filter(r => {
+      if (q      && !r._text.includes(q))          return false;
+      if (status && r._status !== status)           return false;
+      if (product && r._product !== product)        return false;
+      if (dateFrom && r._date && r._date < dateFrom) return false;
+      if (dateTo   && r._date && r._date > dateTo)   return false;
+      // rows with no date: only exclude when strict date filtering
+      if ((dateFrom || dateTo) && !r._date)        return false;
+      return true;
+    });
+
+    // Date info badge
+    if (dateFrom || dateTo) {
+      elDateRange.textContent = (dateFrom || '…') + ' to ' + (dateTo || '…');
+      elDateInfo.style.display = 'inline';
+    } else {
+      elDateInfo.style.display = 'none';
+    }
+
+    page = 1;
+    render();
+  }
+
+  function render() {
+    const start = (page - 1) * PER_PAGE;
+    const end   = start + PER_PAGE;
+    const total = filtered.length;
+
+    allRows.forEach(r => r.style.display = 'none');
+    filtered.slice(start, end).forEach(r => r.style.display = '');
+
+    if (total === 0) {
+      elInfo.textContent  = 'No entries found';
+      elCount.textContent = '0 entries';
+      elVisible.textContent = '0';
+    } else {
+      elInfo.textContent  = `Showing ${start + 1}–${Math.min(end, total)} of ${total.toLocaleString()}`;
+      elCount.textContent = `${total.toLocaleString()} entries`;
+      elVisible.textContent = total.toLocaleString();
+    }
+    renderPag(total);
+  }
+
+  function renderPag(total) {
+    const pages = Math.ceil(total / PER_PAGE);
+    elPag.innerHTML = '';
+    if (pages <= 1) return;
+
+    const btn = (html, p, cls) => {
+      const b = document.createElement('button');
+      b.className = 'pg-btn' + (cls ? ' ' + cls : '');
+      b.innerHTML = html;
+      b.disabled  = p === null;
+      if (p !== null) b.onclick = () => { page = p; render(); };
+      return b;
+    };
+
+    elPag.appendChild(btn('‹', page > 1 ? page - 1 : null));
+
+    let nums = [];
+    if (pages <= 7) {
+      for (let i = 1; i <= pages; i++) nums.push(i);
+    } else {
+      nums.push(1);
+      if (page > 3) nums.push('…');
+      for (let i = Math.max(2, page - 1); i <= Math.min(pages - 1, page + 1); i++) nums.push(i);
+      if (page < pages - 2) nums.push('…');
+      nums.push(pages);
+    }
+
+    nums.forEach(n => {
+      if (n === '…') {
+        const s = document.createElement('button');
+        s.className = 'pg-btn'; s.textContent = '…'; s.disabled = true;
+        elPag.appendChild(s);
+      } else {
+        elPag.appendChild(btn(n, n, n === page ? 'active' : ''));
+      }
+    });
+
+    elPag.appendChild(btn('›', page < pages ? page + 1 : null));
+  }
+
+  /* ── Product card click ── */
+  window.filterByProduct = function (product) {
+    if (elProduct) {
+      elProduct.value = product;
+      applyFilters();
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.classList.toggle('active', card.dataset.product === product);
+      });
+      document.querySelector('.filter-bar').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
+  /* ── Events ── */
+  document.getElementById('clearFilters').addEventListener('click', () => {
+    elSearch.value = '';
+    elStatus.value = '';
+    elDateFrom.value = '';
+    elDateTo.value = '';
+    if (elProduct) elProduct.value = '';
+    document.querySelectorAll('.product-card').forEach(c => c.classList.remove('active'));
+    applyFilters();
+  });
+
+  elSearch.addEventListener('input', applyFilters);
+  elStatus.addEventListener('change', applyFilters);
+  elDateFrom.addEventListener('change', applyFilters);
+  elDateTo.addEventListener('change', applyFilters);
+  if (elProduct) elProduct.addEventListener('change', applyFilters);
+
+  render();
+})();
+</script>
+</body>
+</html>

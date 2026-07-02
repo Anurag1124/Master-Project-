@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏍️ Two Wheeler New Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg: #060b1a; --bg2: #0c1428; --card: #101a30; --card2: #141f38;
+            --border: rgba(255,255,255,0.06); --border2: rgba(255,255,255,0.1);
+            --blue: #4361ee; --cyan: #00d4ff; --green: #00e396; --orange: #ff6b35;
+            --purple: #7c3aed; --pink: #f72585; --yellow: #ffd60a; --red: #ef4444;
+            --text: #f0f4ff; --text2: #8aa0bb; --text3: #4a607a;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 30%, rgba(67,97,238,.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 70%, rgba(0,212,255,.05) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 50% 100%, rgba(124,58,237,.04) 0%, transparent 60%);
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg2); }
+        ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+        /* ══ HEADER ══ */
+        .top-bar {
+            position: sticky; top: 0; z-index: 200;
+            background: rgba(10,14,35,.85);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 28px; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .top-bar-left { display: flex; align-items: center; gap: 14px; }
+        .logo-box {
+            width: 44px; height: 44px;
+            background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; box-shadow: 0 4px 18px rgba(67,97,238,.45);
+        }
+        .brand h1 {
+            font-size: 17px; font-weight: 800; line-height: 1.1;
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .brand p { font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+        .top-bar-right { display: flex; align-items: center; gap: 12px; }
+        .hdr-kpi { text-align: center; padding: 6px 14px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; }
+        .hdr-kpi-val { font-size: 16px; font-weight: 800; color: var(--cyan); }
+        .hdr-kpi-lbl { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+        .live-badge {
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 14px; background: rgba(0,227,150,.08);
+            border: 1px solid rgba(0,227,150,.25); border-radius: 20px;
+            font-size: 11px; font-weight: 700; color: var(--green);
+        }
+        .live-dot {
+            width: 7px; height: 7px; background: var(--green); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(0,227,150,.5); }
+            50%      { box-shadow: 0 0 0 7px rgba(0,227,150,0); }
+        }
+
+        .btn-back, .btn-refresh, .btn-download {
+            padding: 7px 14px; border: 1px solid var(--border2);
+            border-radius: 10px; font-size: 12px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            text-decoration: none; transition: all .25s; font-family: inherit;
+        }
+        .btn-back { background: rgba(255,255,255,.04); color: var(--text2); }
+        .btn-back:hover { background: rgba(255,255,255,.08); color: var(--text); }
+        .btn-refresh { background: rgba(67,97,238,.12); color: var(--blue); border-color: rgba(67,97,238,.3); }
+        .btn-refresh:hover { background: rgba(67,97,238,.25); }
+        .btn-download { background: rgba(0,227,150,.1); color: var(--green); border-color: rgba(0,227,150,.25); }
+        .btn-download:hover { background: rgba(0,227,150,.2); }
+
+        /* ══ PAGE ══ */
+        .page { position: relative; z-index: 1; padding: 20px 24px; }
+
+        /* ══ FILTER PANEL ══ */
+        .filter-panel {
+            background: linear-gradient(135deg, rgba(16,26,48,.95), rgba(12,20,40,.95));
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+            box-shadow: 0 4px 30px rgba(0,0,0,.3);
+        }
+        .filter-hdr {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
+        .filter-title {
+            font-size: 11px; font-weight: 700; color: var(--cyan);
+            text-transform: uppercase; letter-spacing: 2px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .filter-actions { display: flex; gap: 8px; align-items: center; }
+
+        /* ── NEW: Date filter row ── */
+        .date-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            padding: 12px;
+            background: rgba(0,212,255,.04);
+            border: 1px solid rgba(0,212,255,.15);
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        .date-input-wrap {
+            display: flex; flex-direction: column; gap: 4px;
+        }
+
+        .date-input-wrap label {
+            font-size: 9px; font-weight: 700; color: var(--cyan);
+            text-transform: uppercase; letter-spacing: 1.5px;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text); font-size: 12px; font-weight: 500;
+            font-family: inherit; cursor: pointer; transition: all .2s;
+            color-scheme: dark;
+        }
+        .date-input:hover { border-color: var(--cyan); background: rgba(0,212,255,.05); }
+        .date-input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,.15); }
+
+        .date-preset-btn {
+            padding: 8px 12px;
+            background: rgba(67,97,238,.1);
+            border: 1px solid rgba(67,97,238,.25);
+            border-radius: 8px;
+            color: var(--blue);
+            font-size: 11px; font-weight: 600; font-family: inherit;
+            cursor: pointer; transition: all .2s;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .date-preset-btn:hover { background: rgba(67,97,238,.25); }
+        .date-preset-btn.active { background: rgba(0,212,255,.2); border-color: var(--cyan); color: var(--cyan); }
+
+        .date-presets {
+            display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+            margin-top: 8px;
+        }
+        .date-presets-label {
+            font-size: 9px; color: var(--text3); font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            margin-right: 4px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        .fg-label {
+            font-size: 9px; font-weight: 700; color: var(--text3);
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .fg-select {
+            width: 100%; padding: 9px 12px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid var(--border);
+            border-radius: 10px; color: var(--text);
+            font-size: 12px; font-weight: 500; font-family: inherit;
+            cursor: pointer; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%2300d4ff' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 10px center;
+            padding-right: 28px; transition: all .25s;
+        }
+        .fg-select:hover { border-color: var(--blue); background-color: rgba(67,97,238,.08); }
+        .fg-select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,.12); }
+        .fg-select option { background: var(--card); color: var(--text); }
+
+        .active-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .f-tag {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; background: rgba(67,97,238,.15);
+            border: 1px solid rgba(0,212,255,.25); border-radius: 20px;
+            font-size: 11px; font-weight: 600; color: var(--cyan);
+            cursor: pointer; transition: all .2s;
+        }
+        .f-tag.date-tag { background: rgba(255,214,10,.1); border-color: rgba(255,214,10,.25); color: var(--yellow); }
+        .f-tag:hover { background: rgba(239,68,68,.15); border-color: var(--red); color: var(--red); }
+
+        .btn-reset-sm {
+            padding: 6px 14px; background: rgba(239,68,68,.12);
+            border: 1px solid rgba(239,68,68,.25); border-radius: 8px;
+            color: var(--red); font-size: 11px; font-weight: 700;
+            font-family: inherit; cursor: pointer;
+            display: flex; align-items: center; gap: 5px;
+            text-transform: uppercase; letter-spacing: 1px; transition: all .25s;
+        }
+        .btn-reset-sm:hover { background: rgba(239,68,68,.25); }
+
+        /* ══ KPI GRID ══ */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(9, 1fr);
+            gap: 12px; margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 18px 16px;
+            position: relative; overflow: hidden;
+            cursor: pointer; transition: all .35s cubic-bezier(.175,.885,.32,1.275);
+        }
+        .kpi-card::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 2.5px;
+            border-radius: 16px 16px 0 0;
+        }
+        .kpi-c1::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+        .kpi-c2::before { background: linear-gradient(90deg, var(--cyan), #06b6d4); }
+        .kpi-c3::before { background: linear-gradient(90deg, var(--green), #10b981); }
+        .kpi-c4::before { background: linear-gradient(90deg, var(--orange), #f59e0b); }
+        .kpi-c5::before { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+        .kpi-c6::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+        .kpi-c7::before { background: linear-gradient(90deg, var(--pink), var(--red)); }
+        .kpi-c8::before { background: linear-gradient(90deg, #06b6d4, var(--green)); }
+        .kpi-c9::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0,212,255,.2);
+            box-shadow: 0 12px 40px rgba(0,0,0,.35);
+        }
+        .kpi-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; margin-bottom: 12px;
+        }
+        .kpi-c1 .kpi-icon { background: rgba(67,97,238,.15); color: var(--blue); }
+        .kpi-c2 .kpi-icon { background: rgba(0,212,255,.15); color: var(--cyan); }
+        .kpi-c3 .kpi-icon { background: rgba(0,227,150,.15); color: var(--green); }
+        .kpi-c4 .kpi-icon { background: rgba(255,107,53,.15); color: var(--orange); }
+        .kpi-c5 .kpi-icon { background: rgba(124,58,237,.15); color: var(--purple); }
+        .kpi-c6 .kpi-icon { background: rgba(255,214,10,.15); color: var(--yellow); }
+        .kpi-c7 .kpi-icon { background: rgba(247,37,133,.15); color: var(--pink); }
+        .kpi-c8 .kpi-icon { background: rgba(6,182,212,.15); color: #06b6d4; }
+        .kpi-c9 .kpi-icon { background: rgba(67,97,238,.15); color: var(--blue); }
+
+        .kpi-lbl {
+            font-size: 9px; font-weight: 700; color: var(--text3);
+            text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;
+        }
+        .kpi-val {
+            font-size: 26px; font-weight: 900; color: var(--text);
+            line-height: 1; margin-bottom: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        .kpi-sub { font-size: 10px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+        .kpi-spark { display: flex; gap: 2px; margin-top: 10px; height: 18px; align-items: flex-end; }
+        .kpi-spark span { flex: 1; border-radius: 2px; min-height: 3px; opacity: .5; transition: opacity .3s; }
+        .kpi-card:hover .kpi-spark span { opacity: 1; }
+
+        /* ══ SECTION ══ */
+        .sec-title {
+            font-size: 13px; font-weight: 800; color: var(--text);
+            display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+        }
+        .sec-title i { color: var(--cyan); font-size: 14px; }
+        .sec-badge {
+            padding: 3px 10px; background: rgba(0,212,255,.1);
+            border: 1px solid rgba(0,212,255,.2); border-radius: 20px;
+            font-size: 10px; font-weight: 600; color: var(--cyan);
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: .15; margin: 22px 0;
+        }
+
+        /* ══ CHART CARD ══ */
+        .chart-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 18px; transition: border-color .3s;
+        }
+        .chart-card:hover { border-color: rgba(0,212,255,.15); }
+        .chart-hdr {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .chart-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+        .chart-title i { color: var(--cyan); }
+
+        /* ══ GRIDS ══ */
+        .g2   { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .g3   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .g21  { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+        .g12  { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 16px; }
+
+        /* ══ HIERARCHY CARDS ══ */
+        .hier-section { margin-bottom: 18px; }
+        .hier-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px; margin-bottom: 16px;
+        }
+        .hier-lbl {
+            font-size: 10px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px;
+            display: flex; align-items: center; gap: 6px;
+            margin-bottom: 8px;
+        }
+        .hier-card {
+            background: var(--card2); border: 1px solid var(--border);
+            border-radius: 13px; padding: 14px;
+            cursor: pointer; transition: all .3s;
+            position: relative; overflow: hidden;
+        }
+        .hier-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(0,212,255,.25);
+            box-shadow: 0 8px 28px rgba(0,0,0,.3);
+        }
+        .hier-card.active {
+            border-color: var(--cyan);
+            background: linear-gradient(135deg, rgba(0,212,255,.08), rgba(67,97,238,.04));
+        }
+        .hier-card::after {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--blue), var(--cyan));
+            opacity: 0; transition: opacity .3s;
+        }
+        .hier-card:hover::after, .hier-card.active::after { opacity: 1; }
+        .hier-name {
+            font-size: 13px; font-weight: 700; color: var(--text);
+            margin-bottom: 10px; line-height: 1.2;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .hier-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .hstat { text-align: center; padding: 5px; background: rgba(255,255,255,.03); border-radius: 7px; }
+        .hstat-v { font-size: 14px; font-weight: 800; color: var(--cyan); }
+        .hstat-l { font-size: 8px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ══ MAP ══ */
+        #branchMap { height: 380px; border-radius: 12px; border: 1px solid var(--border); }
+        .leaflet-popup-content-wrapper {
+            background: var(--card) !important;
+            border: 1px solid var(--border2) !important;
+            border-radius: 12px !important; color: var(--text) !important;
+            box-shadow: 0 8px 30px rgba(0,0,0,.5) !important;
+        }
+        .leaflet-popup-tip { background: var(--card) !important; }
+        .leaflet-popup-content { font-family: 'DM Sans', sans-serif !important; font-size: 12px !important; }
+        .mpop-title {
+            font-weight: 800; font-size: 13px; color: var(--cyan);
+            margin-bottom: 8px; padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+        .mpop-row { display: flex; justify-content: space-between; padding: 3px 0; }
+        .mpop-lbl { color: var(--text3); font-size: 11px; }
+        .mpop-val { font-weight: 700; color: var(--text); }
+
+        /* ══ TABLE ══ */
+        .tbl-wrap { max-height: 380px; overflow-y: auto; border-radius: 10px; }
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; }
+        .data-table thead th {
+            position: sticky; top: 0; z-index: 5;
+            background: linear-gradient(135deg, rgba(67,97,238,.2), rgba(0,212,255,.1));
+            backdrop-filter: blur(10px);
+            color: var(--cyan); font-weight: 700; font-size: 10px;
+            text-transform: uppercase; letter-spacing: 1px;
+            padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left;
+        }
+        .data-table tbody tr { cursor: pointer; transition: background .2s; }
+        .data-table tbody tr:hover { background: rgba(67,97,238,.08); }
+        .data-table tbody td {
+            padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.03);
+            color: var(--text2); font-weight: 500;
+        }
+        .data-table tbody tr:nth-child(even) { background: rgba(255,255,255,.01); }
+        .tv { font-weight: 700; color: var(--text); }
+        .tbadge {
+            display: inline-block; padding: 2px 8px;
+            border-radius: 6px; font-size: 10px; font-weight: 700;
+        }
+        .tbg { background: rgba(0,227,150,.12); color: var(--green); }
+        .tbo { background: rgba(255,107,53,.12); color: var(--orange); }
+        .tbb { background: rgba(67,97,238,.12); color: var(--blue); }
+        .tbr { background: rgba(239,68,68,.12); color: var(--red); }
+
+        /* ══ LOADING ══ */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(6,11,26,.92);
+            backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity .5s;
+        }
+        .overlay.gone { opacity: 0; pointer-events: none; }
+        .spin-wrap { text-align: center; }
+        .spinner {
+            width: 54px; height: 54px;
+            border: 3px solid var(--border); border-top: 3px solid var(--cyan);
+            border-radius: 50%; animation: spin 1s linear infinite;
+            margin: 0 auto 14px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin-txt { color: var(--cyan); font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+
+        #toast {
+            position: fixed; bottom: 24px; right: 24px; z-index: 8888;
+            padding: 12px 20px; border-radius: 12px;
+            font-size: 13px; font-weight: 600;
+            transform: translateY(80px); opacity: 0; transition: all .4s;
+            pointer-events: none;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { background: rgba(0,227,150,.15); border: 1px solid rgba(0,227,150,.3); color: var(--green); }
+        #toast.error   { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); color: var(--red); }
+        #toast.info    { background: rgba(67,97,238,.15); border: 1px solid rgba(67,97,238,.3); color: var(--blue); }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 1600px) {
+            .kpi-grid { grid-template-columns: repeat(5, 1fr); }
+            .filter-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 1280px) {
+            .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+            .filter-grid { grid-template-columns: repeat(3, 1fr); }
+            .g3 { grid-template-columns: 1fr 1fr; }
+            .g21, .g12 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+            .g2, .g3, .g21, .g12 { grid-template-columns: 1fr; }
+            .filter-grid { grid-template-columns: repeat(2, 1fr); }
+            .hdr-kpi { display: none; }
+        }
+        @media (max-width: 600px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .filter-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+    <div class="spin-wrap">
+        <div class="spinner"></div>
+        <div class="spin-txt">Loading Dashboard...</div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ══ HEADER ══ -->
+<div class="top-bar">
+    <div class="top-bar-left">
+        <div class="logo-box">🏍️</div>
+        <div class="brand">
+            <h1>Two Wheeler New Dashboard</h1>
+            <p>Loan Analytics &amp; Hierarchy Intelligence</p>
+        </div>
+    </div>
+
+    <div class="top-bar-right">
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrLogins">{{ kpis.total_logins | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Logins</div>
+        </div>
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrApprovals">{{ kpis.total_approvals | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Sanctions</div>
+        </div>
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrDisb">{{ kpis.total_disbursements | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Disbursements</div>
+        </div>
+
+        <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+
+        <button class="btn-refresh" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <a href="{{ url_for('download_tw_new_dashboard') }}{% if filters %}?{% for k,v in filters.items() %}{{ k }}={{ v }}&{% endfor %}{% endif %}"
+           class="btn-download"><i class="fas fa-download"></i> Export</a>
+        <a href="{{ back_url }}" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<!-- ══ PAGE ══ -->
+<div class="page">
+
+    <!-- ── FILTER PANEL ── -->
+    <div class="filter-panel">
+        <div class="filter-hdr">
+            <div class="filter-title"><i class="fas fa-filter"></i> Hierarchy &amp; Date Filters</div>
+            <div class="filter-actions">
+                <span style="font-size:11px;color:var(--text3);align-self:center;">
+                    Showing <strong style="color:var(--cyan);" id="filterRowCount">{{ total_rows }}</strong>
+                    of <strong style="color:var(--text2);">{{ original_rows }}</strong> records
+                </span>
+                <button class="btn-reset-sm" onclick="resetAll()"><i class="fas fa-undo"></i> Reset All</button>
+            </div>
+        </div>
+
+        <!-- ── DATE FILTER ROW (NEW) ── -->
+        <div class="date-row">
+            <div class="date-input-wrap">
+                <label><i class="fas fa-calendar-alt"></i> Date From</label>
+                <input type="date" id="dateFrom" class="date-input"
+                       value="{{ filters.date_from }}"
+                       min="{{ filter_opts.date_min }}"
+                       max="{{ filter_opts.date_max }}">
+            </div>
+            <div class="date-input-wrap">
+                <label><i class="fas fa-calendar-alt"></i> Date To</label>
+                <input type="date" id="dateTo" class="date-input"
+                       value="{{ filters.date_to }}"
+                       min="{{ filter_opts.date_min }}"
+                       max="{{ filter_opts.date_max }}">
+            </div>
+            <div class="date-input-wrap">
+                <label style="color:var(--text3);">Quick Range</label>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button class="date-preset-btn" onclick="setDatePreset(7)">7D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset(30)">30D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset(90)">90D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset('month')">MTD</button>
+                    <button class="date-preset-btn" onclick="setDatePreset('today')">Today</button>
+                    <button class="date-preset-btn" onclick="clearDate()">Clear</button>
+                </div>
+            </div>
+            <div class="date-input-wrap">
+                <label style="color:var(--text3);">Range</label>
+                <div style="font-size:11px;color:var(--text2);padding:8px 4px;font-weight:600;">
+                    {% if filter_opts.date_min %}
+                        {{ filter_opts.date_min }} <span style="color:var(--text3);">→</span> {{ filter_opts.date_max }}
+                    {% else %}
+                        <span style="color:var(--text3);">Date column not detected</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+       
+
+            <!-- ── HIERARCHY FILTERS ── -->
+        <div class="filter-grid">
+            <div>
+                <div class="fg-label"><i class="fas fa-user-tie"></i> Regional Manager</div>
+                <select class="fg-select" id="selRM" onchange="onChange('rm')">
+                    <option value="All">All RMs</option>
+                    {% for rm in filter_opts.rm_list | default([]) %}
+                    <option value="{{ rm }}" {% if filters.rm == rm %}selected{% endif %}>{{ rm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-user-shield"></i> Area Head</div>
+                <select class="fg-select" id="selAH" onchange="onChange('ah')">
+                    <option value="All">All Area Heads</option>
+                    {% for ah in filter_opts.ah_list | default([]) %}
+                    <option value="{{ ah }}" {% if filters.ah == ah %}selected{% endif %}>{{ ah }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-user-cog"></i> ASM</div>
+                <select class="fg-select" id="selASM" onchange="onChange('asm')">
+                    <option value="All">All ASMs</option>
+                    {% for asm in filter_opts.asm_list | default([]) %}
+                    <option value="{{ asm }}" {% if filters.asm == asm %}selected{% endif %}>{{ asm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-users"></i> Team Leader</div>
+                <select class="fg-select" id="selTL" onchange="onChange('tl')">
+                    <option value="All">All TLs</option>
+                    {% for tl in filter_opts.tl_list | default([]) %}
+                    <option value="{{ tl }}" {% if filters.tl == tl %}selected{% endif %}>{{ tl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-id-badge"></i> Executive</div>
+                <select class="fg-select" id="selExec" onchange="onChange('executive')">
+                    <option value="All">All Executives</option>
+                    {% for e in filter_opts.executive_list | default([]) %}
+                    <option value="{{ e }}" {% if filters.executive == e %}selected{% endif %}>{{ e }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-building"></i> Branch</div>
+                <select class="fg-select" id="selBranch" onchange="onChange('branch')">
+                    <option value="All">All Branches</option>
+                    {% for b in filter_opts.branch_list | default([]) %}
+                    <option value="{{ b }}" {% if filters.branch == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-map-marker-alt"></i> State</div>
+                <select class="fg-select" id="selState" onchange="onChange('state')">
+                    <option value="All">All States</option>
+                    {% for s in filter_opts.state_list | default([]) %}
+                    <option value="{{ s }}" {% if filters.state == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- NEW: Product/Professional Type Filter -->
+            <div>
+                <div class="fg-label"><i class="fas fa-box"></i> Product Type</div>
+                <select class="fg-select" id="selProduct" onchange="onChange('professional_type')">
+                    <option value="All">All Products</option>
+                    {% for prod in filter_opts.professional_type_list | default([]) %}
+                    <option value="{{ prod }}" {% if filters.professional_type == prod %}selected{% endif %}>{{ prod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        </div>
+
+        <div class="active-filters" id="activeTags"></div>
+    </div>
+
+    <!-- ── KPI CARDS ── -->
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-c1">
+            <div class="kpi-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="kpi-lbl">Total Applications</div>
+            <div class="kpi-val" id="kLoans">{{ kpis.total_loans | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-motorcycle"></i> Loan Files</div>
+            <div class="kpi-spark" id="sp1"></div>
+        </div>
+        <div class="kpi-card kpi-c2">
+            <div class="kpi-icon"><i class="fas fa-sign-in-alt"></i></div>
+            <div class="kpi-lbl">Total Logins</div>
+            <div class="kpi-val" id="kLogins">{{ kpis.total_logins | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-paper-plane"></i> Login Count</div>
+            <div class="kpi-spark" id="sp2"></div>
+        </div>
+        <div class="kpi-card kpi-c3">
+            <div class="kpi-icon"><i class="fas fa-stamp"></i></div>
+            <div class="kpi-lbl">Sanctions (Approval)</div>
+            <div class="kpi-val" id="kAppr">{{ kpis.total_approvals | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-thumbs-up"></i> Sanctioned</div>
+            <div class="kpi-spark" id="sp3"></div>
+        </div>
+        <div class="kpi-card kpi-c4">
+            <div class="kpi-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="kpi-lbl">Disbursements</div>
+            <div class="kpi-val" id="kDisb">{{ kpis.total_disbursements | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-hand-holding-usd"></i> Disbursed</div>
+            <div class="kpi-spark" id="sp4"></div>
+        </div>
+        <div class="kpi-card kpi-c5">
+            <div class="kpi-icon"><i class="fas fa-percentage"></i></div>
+            <div class="kpi-lbl">Sanction Rate</div>
+            <div class="kpi-val" id="kApprRate">{{ kpis.approval_rate | default(0) }}%</div>
+            <div class="kpi-sub"><i class="fas fa-chart-line"></i> Login → Sanction</div>
+        </div>
+        <div class="kpi-card kpi-c6">
+            <div class="kpi-icon"><i class="fas fa-chart-pie"></i></div>
+            <div class="kpi-lbl">Disbursement Rate</div>
+            <div class="kpi-val" id="kDisbRate">{{ kpis.disbursement_rate | default(0) }}%</div>
+            <div class="kpi-sub"><i class="fas fa-chart-line"></i> Sanction → Disb</div>
+        </div>
+        <div class="kpi-card kpi-c7">
+            <div class="kpi-icon"><i class="fas fa-bullseye"></i></div>
+            <div class="kpi-lbl">Login → Disb %</div>
+            <div class="kpi-val" id="kL2D">{{ kpis.login_to_disb_rate | default(0) }}%</div>
+            <div class="kpi-sub"><i class="fas fa-crosshairs"></i> Overall Conversion</div>
+        </div>
+        <div class="kpi-card kpi-c8">
+            <div class="kpi-icon"><i class="fas fa-code-branch"></i></div>
+            <div class="kpi-lbl">Active Branches</div>
+            <div class="kpi-val" id="kBranch">{{ kpis.total_branches | default(0) }}</div>
+            <div class="kpi-sub"><i class="fas fa-map-pin"></i> Branch Count</div>
+        </div>
+        <div class="kpi-card kpi-c9">
+            <div class="kpi-icon"><i class="fas fa-globe-asia"></i></div>
+            <div class="kpi-val" id="kState">{{ kpis.total_states | default(0) }}</div>
+            <div class="kpi-sub"><i class="fas fa-map"></i> State Coverage</div>
+        </div>
+        <!-- NEW: Punch / Non-Punch / Hold KPI Cards -->
+        <div class="kpi-card kpi-c9">
+            <div class="kpi-icon" style="background:rgba(0,227,150,.15); color:var(--green);"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-lbl">Punch (Completed)</div>
+            <div class="kpi-val" id="kPunch" style="color:var(--green);">{{ kpis.punch_count | default(0) | int }}</div>
+            <div class="kpi-sub" style="color:var(--green);"><i class="fas fa-check"></i> Punched</div>
+            <div class="kpi-spark" id="sp10"></div>
+        </div>
+        <div class="kpi-card kpi-c9">
+            <div class="kpi-icon" style="background:rgba(255,214,10,.15); color:var(--yellow);"><i class="fas fa-hourglass-half"></i></div>
+            <div class="kpi-lbl">Non-Punch (Pending)</div>
+            <div class="kpi-val" id="kNonPunch" style="color:var(--yellow);">{{ kpis.non_punch_count | default(0) | int }}</div>
+            <div class="kpi-sub" style="color:var(--yellow);"><i class="fas fa-clock"></i> Non Punched</div>
+            <div class="kpi-spark" id="sp11"></div>
+        </div>
+        <div class="kpi-card kpi-c9">
+            <div class="kpi-icon" style="background:rgba(239,68,68,.15); color:var(--red);"><i class="fas fa-pause-circle"></i></div>
+            <div class="kpi-lbl">Hold (On Hold)</div>
+            <div class="kpi-val" id="kHold" style="color:var(--red);">{{ kpis.hold_count | default(0) | int }}</div>
+            <div class="kpi-sub" style="color:var(--red);"><i class="fas fa-ban"></i> Not Approved Yet</div>
+            <div class="kpi-spark" id="sp12"></div>
+        </div>
+    </div>
+
+    <!-- ── ROW 1: Branch Bar + Funnel ── -->
+    <div class="g21">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> Branch Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="branchBar" style="height:260px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-filter"></i> Conversion Funnel</div>
+                <span class="sec-badge">Pipeline</span>
+            </div>
+            <div id="funnelChart" style="height:260px;"></div>
+        </div>
+    </div>
+
+    <!-- ── ROW 1.5: Date Trend Chart (NEW) ── -->
+    <div style="margin-bottom:16px;">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-line"></i> Daily Trend (by created_at)</div>
+                <span class="sec-badge" id="dateTrendBadge">{{ date_trend | length }} days</span>
+            </div>
+            <div id="dateTrend" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <!-- ── ROW 2: State Pie + Pipeline Donut + RM Bar ── -->
+    <div class="g3">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-pie"></i> State Distribution</div>
+                <span class="sec-badge">Pie</span>
+            </div>
+            <div id="statePie" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-circle-notch"></i> Pipeline Status</div>
+                <span class="sec-badge">Donut</span>
+            </div>
+            <div id="pipelineDonut" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> RM Performance</div>
+                <span class="sec-badge">Horizontal</span>
+            </div>
+            <div id="rmBar" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <!-- ── ROW 3: ASM + TL ── -->
+    <div class="g2">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-user-cog"></i> ASM Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="asmBar" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-users"></i> TL Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="tlBar" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── HIERARCHY CARDS ── -->
+    <div class="hier-section">
+
+        <div class="hier-lbl" style="color:var(--cyan);">
+            <i class="fas fa-user-tie"></i> Regional Managers
+        </div>
+        <div class="hier-row" id="rmCards">
+            {% for r in rm_data %}
+            <div class="hier-card {% if filters.rm == r.name %}active{% endif %}"
+                 onclick="selectHier('rm', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.logins | default(r.count) | int }}</div>
+                        <div class="hstat-l">Logins</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.approvals | default(0) | int }}</div>
+                        <div class="hstat-l">Sanctions</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.disbursements | default(0) | int }}</div>
+                        <div class="hstat-l">Disbursed</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v" style="color:var(--green)">{{ r.conversion | default(0) }}%</div>
+                        <div class="hstat-l">Conv %</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="color:var(--text3);font-size:12px;padding:10px;">No RM data available</div>
+            {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--green); margin-top:8px;">
+            <i class="fas fa-user-shield"></i> Area Heads
+        </div>
+        <div class="hier-row" id="ahCards">
+            {% for r in ah_data %}
+            <div class="hier-card {% if filters.ah == r.name %}active{% endif %}"
+                 onclick="selectHier('ah', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.logins | default(r.count) | int }}</div>
+                        <div class="hstat-l">Logins</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.approvals | default(0) | int }}</div>
+                        <div class="hstat-l">Sanctions</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.disbursements | default(0) | int }}</div>
+                        <div class="hstat-l">Disbursed</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v" style="color:var(--green)">{{ r.conversion | default(0) }}%</div>
+                        <div class="hstat-l">Conv %</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="color:var(--text3);font-size:12px;padding:10px;">No Area Head data available</div>
+            {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--orange); margin-top:8px;">
+            <i class="fas fa-user-cog"></i> ASMs
+        </div>
+        <div class="hier-row" id="asmCards">
+            {% for r in asm_data %}
+            <div class="hier-card {% if filters.asm == r.name %}active{% endif %}"
+                 onclick="selectHier('asm', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.logins | default(r.count) | int }}</div>
+                        <div class="hstat-l">Logins</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.approvals | default(0) | int }}</div>
+                        <div class="hstat-l">Sanctions</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.disbursements | default(0) | int }}</div>
+                        <div class="hstat-l">Disbursed</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v" style="color:var(--green)">{{ r.conversion | default(0) }}%</div>
+                        <div class="hstat-l">Conv %</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="color:var(--text3);font-size:12px;padding:10px;">No ASM data available</div>
+            {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--purple); margin-top:8px;">
+            <i class="fas fa-users"></i> Team Leaders
+        </div>
+        <div class="hier-row" id="tlCards">
+            {% for r in tl_data %}
+            <div class="hier-card {% if filters.tl == r.name %}active{% endif %}"
+                 onclick="selectHier('tl', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.logins | default(r.count) | int }}</div>
+                        <div class="hstat-l">Logins</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.approvals | default(0) | int }}</div>
+                        <div class="hstat-l">Sanctions</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v">{{ r.disbursements | default(0) | int }}</div>
+                        <div class="hstat-l">Disbursed</div>
+                    </div>
+                    <div class="hstat">
+                        <div class="hstat-v" style="color:var(--green)">{{ r.conversion | default(0) }}%</div>
+                        <div class="hstat-l">Conv %</div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="color:var(--text3);font-size:12px;padding:10px;">No TL data available</div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="margin-bottom:16px;">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> State-wise Comparison</div>
+                <span class="sec-badge">All States</span>
+            </div>
+            <div id="stateBar" style="height:280px;"></div>
+        </div>
+    </div>
+
+    <div class="g2">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-map-marked-alt"></i> Branch Map</div>
+                <span class="sec-badge" id="mapBadge">Geographic</span>
+            </div>
+            <div id="branchMap"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-table"></i> Branch-wise Data</div>
+                <span class="sec-badge" id="branchBadge">{{ branch_data | length }} Branches</span>
+            </div>
+            <div class="tbl-wrap">
+                <table class="data-table" id="branchTable">
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>State</th>
+                            <th>Loans</th>
+                            <th>Logins</th>
+                            <th>Sanctions</th>
+                            <th>Disbursed</th>
+                            <th>Conv %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in branch_data %}
+                        <tr onclick="filterByBranch('{{ b.branch }}')">
+                            <td class="tv">{{ b.branch }}</td>
+                            <td>{{ b.state }}</td>
+                            <td>{{ b.total_loans | int }}</td>
+                            <td>{{ b.logins | int }}</td>
+                            <td>{{ b.approvals | int }}</td>
+                            <td>{{ b.disbursements | int }}</td>
+                            <td>
+                                {% set c = b.conversion | float %}
+                                <span class="tbadge {% if c >= 50 %}tbg{% elif c >= 25 %}tbo{% elif c > 0 %}tbb{% else %}tbr{% endif %}">
+                                    {{ c }}%
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px;">No branch data</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const PLOTLY_CFG = { responsive: true, displayModeBar: false };
+
+const BASE_LAYOUT = {
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor:  'rgba(0,0,0,0)',
+    font: { family: 'DM Sans', color: '#8aa0bb', size: 11 },
+    margin: { t: 20, b: 35, l: 45, r: 20 },
+    legend: { font: { color: '#8aa0bb', size: 10 }, orientation: 'h', x: 0, y: 1.05 },
+    xaxis: { gridcolor: 'rgba(255,255,255,0.04)', tickcolor: 'rgba(255,255,255,0.1)', linecolor: 'rgba(255,255,255,0.05)', zeroline: false },
+    yaxis: { gridcolor: 'rgba(255,255,255,0.04)', tickcolor: 'rgba(255,255,255,0.1)', linecolor: 'rgba(255,255,255,0.05)', zeroline: false },
+};
+
+const CHARTS = {{ charts | tojson }};
+
+function renderCharts(charts) {
+    const keys = {
+        branch_bar:     'branchBar',
+        funnel:         'funnelChart',
+        state_pie:      'statePie',
+        pipeline_donut: 'pipelineDonut',
+        rm_bar:         'rmBar',
+        asm_bar:        'asmBar',
+        tl_bar:         'tlBar',
+        state_bar:      'stateBar',
+        date_trend:     'dateTrend',
+    };
+
+    for (const [chartKey, divId] of Object.entries(keys)) {
+        const div = document.getElementById(divId);
+        if (!div) continue;
+
+        if (charts[chartKey]) {
+            try {
+                const fig = JSON.parse(charts[chartKey]);
+                Plotly.react(divId, fig.data, { ...BASE_LAYOUT, ...(fig.layout || {}) }, PLOTLY_CFG);
+            } catch(e) {
+                div.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px;font-size:12px;">No data available</div>`;
+            }
+        } else {
+            div.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px;font-size:12px;">No data available</div>`;
+        }
+    }
+}
+
+// ══ MAP ══
+let leafMap = null, mapMarkers = [];
+
+function initMap() {
+    leafMap = L.map('branchMap', { zoomControl: true, scrollWheelZoom: true }).setView([22.5, 78.5], 5);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '©OpenStreetMap ©CartoDB', maxZoom: 18
+    }).addTo(leafMap);
+}
+
+async function loadMapData() {
+    if (!leafMap) return;
+    try {
+        const params = getFilterParams();
+        const res = await fetch(`/api/tw-new/map-data?${params}`);
+        const data = await res.json();
+
+        mapMarkers.forEach(m => leafMap.removeLayer(m));
+        mapMarkers = [];
+
+        if (!data.success || !data.map_data) return;
+
+        data.map_data.forEach(branch => {
+            const conv = branch.conversion || 0;
+            const color = conv >= 50 ? '#00e396' : conv >= 25 ? '#ffd60a' : '#ef4444';
+            const radius = Math.max(Math.sqrt(branch.total_loans) * 2.5, 8);
+
+            const marker = L.circleMarker([branch.lat, branch.lng], {
+                radius, fillColor: color, color, weight: 2, opacity: .8, fillOpacity: .35
+            }).addTo(leafMap);
+
+            marker.bindPopup(`
+                <div class="mpop-title">${branch.branch}</div>
+                <div class="mpop-row"><span class="mpop-lbl">State</span><span class="mpop-val">${branch.state}</span></div>
+                <div class="mpop-row"><span class="mpop-lbl">Loans</span><span class="mpop-val">${branch.total_loans}</span></div>
+                <div class="mpop-row"><span class="mpop-lbl">Logins</span><span class="mpop-val">${branch.logins}</span></div>
+                <div class="mpop-row"><span class="mpop-lbl">Sanctions</span><span class="mpop-val">${branch.approvals}</span></div>
+                <div class="mpop-row"><span class="mpop-lbl">Disbursements</span><span class="mpop-val">${branch.disbursements}</span></div>
+                <div class="mpop-row"><span class="mpop-lbl">Conversion</span>
+                    <span class="mpop-val" style="color:${color}">${conv}%</span></div>
+            `);
+
+            marker.on('click', () => {
+                document.getElementById('selBranch').value = branch.branch;
+                onChange('branch');
+            });
+
+            mapMarkers.push(marker);
+        });
+
+        if (mapMarkers.length > 0) {
+            const grp = L.featureGroup(mapMarkers);
+            leafMap.fitBounds(grp.getBounds().pad(.1));
+        }
+
+        document.getElementById('mapBadge').textContent = `${data.count} Branches`;
+    } catch(e) { console.warn('Map load error:', e); }
+}
+
+// ══ DATE HELPERS (NEW) ══
+function setDatePreset(days) {
+    const today = new Date();
+    let fromDate;
+    
+    if (days === 'today') {
+        fromDate = new Date(today);
+    } else if (days === 'month') {
+        fromDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    } else {
+        fromDate = new Date(today);
+        fromDate.setDate(today.getDate() - days);
+    }
+    
+    const fmt = d => d.toISOString().split('T')[0];
+    document.getElementById('dateFrom').value = fmt(fromDate);
+    document.getElementById('dateTo').value   = fmt(today);
+    applyFilters();
+}
+
+function clearDate() {
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    applyFilters();
+}
+
+// Auto-apply when date changes
+['dateFrom', 'dateTo'].forEach(id => {
+    document.addEventListener('DOMContentLoaded', () => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('change', () => {
+                clearTimeout(window._dateDebounce);
+                window._dateDebounce = setTimeout(applyFilters, 400);
+            });
+        }
+    });
+});
+
+// ══ FILTER HELPERS ══
+function getFilters() {
+    return {
+        rm:                document.getElementById('selRM').value,
+        ah:                document.getElementById('selAH').value,
+        asm:               document.getElementById('selASM').value,
+        tl:                document.getElementById('selTL').value,
+        executive:         document.getElementById('selExec').value,
+        branch:            document.getElementById('selBranch').value,
+        state:             document.getElementById('selState').value,
+        professional_type: document.getElementById('selProduct').value,  // NEW
+        date_from:         document.getElementById('dateFrom').value,
+        date_to:           document.getElementById('dateTo').value,
+    };
+}
+
+function getFilterParams() { return new URLSearchParams(getFilters()).toString(); }
+
+function updateActiveTags() {
+    const container = document.getElementById('activeTags');
+    container.innerHTML = '';
+    const f = getFilters();
+    const labels = {
+        rm:'RM', 
+        ah:'AH', 
+        asm:'ASM', 
+        tl:'TL', 
+        executive:'Exec', 
+        branch:'Branch', 
+        state:'State',
+        professional_type:'Product'  // NEW
+    };
+    const ids = {
+        rm:'selRM', 
+        ah:'selAH', 
+        asm:'selASM', 
+        tl:'selTL', 
+        executive:'selExec', 
+        branch:'selBranch', 
+        state:'selState',
+        professional_type:'selProduct'  // NEW
+    };
+
+    for (const [k, v] of Object.entries(labels)) {
+        if (f[k] && f[k] !== 'All') {
+            const tag = document.createElement('span');
+            tag.className = 'f-tag';
+            tag.innerHTML = `${v}: ${f[k]} <i class="fas fa-times"></i>`;
+            tag.onclick = () => { document.getElementById(ids[k]).value = 'All'; applyFilters(); };
+            container.appendChild(tag);
+        }
+    }
+
+    // Date tags
+    if (f.date_from || f.date_to) {
+        const tag = document.createElement('span');
+        tag.className = 'f-tag date-tag';
+        const range = `${f.date_from || '...'} → ${f.date_to || '...'}`;
+        tag.innerHTML = `<i class="fas fa-calendar"></i> ${range} <i class="fas fa-times"></i>`;
+        tag.onclick = () => { clearDate(); };
+        container.appendChild(tag);
+    }
+}
+
+function onChange(type) {
+    const hierarchy = ['rm','ah','asm','tl','executive'];
+    const idx = hierarchy.indexOf(type);
+    if (idx >= 0) {
+        const ids = {rm:'selRM',ah:'selAH',asm:'selASM',tl:'selTL',executive:'selExec'};
+        hierarchy.slice(idx + 1).forEach(key => {
+            if (ids[key]) document.getElementById(ids[key]).value = 'All';
+        });
+    }
+    applyFilters();
+}
+
+function selectHier(type, name) {
+    const ids = {rm:'selRM', ah:'selAH', asm:'selASM', tl:'selTL'};
+    const sel = document.getElementById(ids[type]);
+    if (!sel) return;
+    sel.value = (sel.value === name) ? 'All' : name;
+    onChange(type);
+}
+
+function filterByBranch(branch) {
+    document.getElementById('selBranch').value = branch;
+    onChange('branch');
+}
+
+function resetAll() {
+    ['selRM','selAH','selASM','selTL','selExec','selBranch','selState','selProduct'].forEach(id => {  // Added selProduct
+        document.getElementById(id).value = 'All';
+    });
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    applyFilters();
+}
+
+let _debounce = null;
+async function applyFilters() {
+    clearTimeout(_debounce);
+    _debounce = setTimeout(async () => {
+        showLoading(true);
+        updateActiveTags();
+
+        try {
+            const params = getFilterParams();
+            const res = await fetch(`/api/tw-new/filter?${params}`);
+            const data = await res.json();
+
+            if (!data.success) {
+                showToast('Error: ' + (data.error || 'Unknown'), 'error');
+                showLoading(false);
+                return;
+            }
+
+            updateKPIs(data.kpis);
+            updateFilterDropdowns(data.filter_opts);
+            renderCharts(data.charts);
+            updateBranchTable(data.branch_data);
+            updateHierCards(data.rm_data, data.ah_data, data.asm_data, data.tl_data);
+            loadMapData();
+
+            document.getElementById('filterRowCount').textContent = data.total_rows.toLocaleString();
+            document.getElementById('branchBadge').textContent = `${data.branch_data.length} Branches`;
+            document.getElementById('dateTrendBadge').textContent = `${data.date_trend ? data.date_trend.length : 0} days`;
+
+            showToast('Dashboard updated', 'success');
+        } catch(e) {
+            showToast('Error: ' + e.message, 'error');
+        } finally {
+            showLoading(false);
+        }
+    }, 350);
+}
+
+// ══ KPI ══
+function countUp(el, target, duration = 700) {
+    const start = Date.now();
+    const from = parseInt(el.textContent.replace(/,/g, '')) || 0;
+    const tick = () => {
+        const elapsed = Date.now() - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const val = Math.floor(from + (target - from) * progress);
+        el.textContent = val.toLocaleString();
+        if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
+function updateKPIs(k) {
+    countUp(document.getElementById('kLoans'),    k.total_loans);
+    countUp(document.getElementById('kLogins'),   k.total_logins);
+    countUp(document.getElementById('kAppr'),     k.total_approvals);
+    countUp(document.getElementById('kDisb'),     k.total_disbursements);
+    countUp(document.getElementById('kBranch'),   k.total_branches);
+    countUp(document.getElementById('kState'),    k.total_states);
+    
+    // NEW: Punch / Non-Punch / Hold
+    countUp(document.getElementById('kPunch'),    k.punch_count);
+    countUp(document.getElementById('kNonPunch'), k.non_punch_count);
+    countUp(document.getElementById('kHold'),     k.hold_count);
+
+    document.getElementById('kApprRate').textContent = k.approval_rate + '%';
+    document.getElementById('kDisbRate').textContent = k.disbursement_rate + '%';
+    document.getElementById('kL2D').textContent      = k.login_to_disb_rate + '%';
+
+    document.getElementById('hdrLogins').textContent    = k.total_logins.toLocaleString();
+    document.getElementById('hdrApprovals').textContent = k.total_approvals.toLocaleString();
+    document.getElementById('hdrDisb').textContent      = k.total_disbursements.toLocaleString();
+}
+
+function populateSel(id, options, placeholder) {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = `<option value="All">${placeholder}</option>`;
+    (options || []).forEach(opt => {
+        const o = document.createElement('option');
+        o.value = o.textContent = opt;
+        if (opt === cur) o.selected = true;
+        sel.appendChild(o);
+    });
+}
+
+function updateFilterDropdowns(opts) {
+    if (!opts) return;
+    populateSel('selAH',    opts.ah_list,        'All Area Heads');
+    populateSel('selASM',   opts.asm_list,       'All ASMs');
+    populateSel('selTL',    opts.tl_list,        'All TLs');
+    populateSel('selExec',  opts.executive_list, 'All Executives');
+    populateSel('selBranch',opts.branch_list,    'All Branches');
+    populateSel('selState', opts.state_list,     'All States');
+    populateSel('selProduct', opts.professional_type_list || opts.professional_type || [], 'All Products');
+}
+
+function updateBranchTable(data) {
+    const tbody = document.querySelector('#branchTable tbody');
+    if (!tbody) return;
+    if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:20px;">No data</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = data.map(b => {
+        const c = parseFloat(b.conversion) || 0;
+        const cls = c >= 50 ? 'tbg' : c >= 25 ? 'tbo' : c > 0 ? 'tbb' : 'tbr';
+        return `<tr onclick="filterByBranch('${b.branch.replace(/'/g,"\\'")}')">
+            <td class="tv">${b.branch}</td>
+            <td>${b.state || ''}</td>
+            <td>${(b.total_loans||0).toLocaleString()}</td>
+            <td>${(b.logins||0).toLocaleString()}</td>
+            <td>${(b.approvals||0).toLocaleString()}</td>
+            <td>${(b.disbursements||0).toLocaleString()}</td>
+            <td><span class="tbadge ${cls}">${c}%</span></td>
+        </tr>`;
+    }).join('');
+}
+
+function renderHierCard(item, type, activeVal) {
+    const isActive = activeVal === item.name;
+    const conv = item.conversion || 0;
+    return `
+        <div class="hier-card ${isActive ? 'active' : ''}" 
+             onclick="selectHier('${type}', '${item.name.replace(/'/g,"\\'")}')">
+            <div class="hier-name" title="${item.name}">${item.name}</div>
+            <div class="hier-stats">
+                <div class="hstat"><div class="hstat-v">${(item.logins || item.count || 0).toLocaleString()}</div><div class="hstat-l">Logins</div></div>
+                <div class="hstat"><div class="hstat-v">${(item.approvals || 0).toLocaleString()}</div><div class="hstat-l">Sanctions</div></div>
+                <div class="hstat"><div class="hstat-v">${(item.disbursements || 0).toLocaleString()}</div><div class="hstat-l">Disbursed</div></div>
+                <div class="hstat"><div class="hstat-v" style="color:var(--green)">${conv}%</div><div class="hstat-l">Conv %</div></div>
+            </div>
+        </div>`;
+}
+
+function updateHierCards(rmData, ahData, asmData, tlData) {
+    const filters = getFilters();
+    const none = '<div style="color:var(--text3);font-size:12px;padding:10px;">No data available</div>';
+    document.getElementById('rmCards').innerHTML  = rmData  && rmData.length  ? rmData.map(r  => renderHierCard(r,'rm',  filters.rm)).join('') : none;
+    document.getElementById('ahCards').innerHTML  = ahData  && ahData.length  ? ahData.map(r  => renderHierCard(r,'ah',  filters.ah)).join('') : none;
+    document.getElementById('asmCards').innerHTML = asmData && asmData.length ? asmData.map(r => renderHierCard(r,'asm', filters.asm)).join('') : none;
+    document.getElementById('tlCards').innerHTML  = tlData  && tlData.length  ? tlData.map(r  => renderHierCard(r,'tl',  filters.tl)).join('') : none;
+}
+
+async function refreshData() {
+    showLoading(true);
+    try {
+        const res  = await fetch('/api/tw-new/refresh');
+        const data = await res.json();
+        showToast(`Refreshed — ${data.rows.toLocaleString()} rows loaded`, 'success');
+        await applyFilters();
+    } catch(e) {
+        showToast('Refresh failed', 'error');
+        showLoading(false);
+    }
+}
+
+function showLoading(on) {
+    const el = document.getElementById('overlay');
+    if (on) el.classList.remove('gone');
+    else    el.classList.add('gone');
+}
+
+let _toastTimer = null;
+function showToast(msg, type = 'info') {
+    const t = document.getElementById('toast');
+    t.className = `show ${type}`;
+    const icon = type === 'success' ? 'check' : type === 'error' ? 'times' : 'info';
+    t.innerHTML = `<i class="fas fa-${icon}-circle"></i> ${msg}`;
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => { t.className = ''; }, 3000);
+}
+
+function buildSparklines() {
+    const branchData = {{ branch_data | tojson }};
+    const palette = ['#4361ee','#00d4ff','#00e396','#ff6b35'];
+    const fields  = ['total_loans','logins','approvals','disbursements'];
+    for (let i = 1; i <= 4; i++) {
+        const el = document.getElementById('sp' + i);
+        if (!el) continue;
+        el.innerHTML = '';
+        const field = fields[i-1];
+        const slice = branchData.slice(0, 8);
+        const maxV  = Math.max(...slice.map(b => b[field] || 0), 1);
+        slice.forEach(b => {
+            const bar = document.createElement('span');
+            const pct = Math.max((b[field] || 0) / maxV * 100, 5);
+            bar.style.cssText = `height:${pct}%;background:${palette[i-1]};`;
+            el.appendChild(bar);
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderCharts(CHARTS);
+    buildSparklines();
+    updateActiveTags();
+    initMap();
+    setTimeout(() => { loadMapData(); showLoading(false); }, 600);
+});
+</script>
+</body>
+</html>

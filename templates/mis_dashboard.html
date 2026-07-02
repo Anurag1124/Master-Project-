@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MIS Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1419;--bg-alt:#1a202c;--surface:#1e2537;
+  --glass:rgba(255,255,255,0.05);--glass-hover:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.08);--border-light:rgba(255,255,255,0.12);
+  --text:#e8f0ff;--text-secondary:#a0b0cc;--text-muted:#6f7f99;
+  --blue:#4f9eff;--blue-light:#6bb3ff;
+  --blue-g:linear-gradient(135deg,#4f9eff 0%,#2d5a9f 100%);
+  --green:#10c981;--green-light:#34d399;
+  --green-g:linear-gradient(135deg,#10c981 0%,#047857 100%);
+  --orange:#ff8f5e;--orange-light:#fbbf24;
+  --orange-g:linear-gradient(135deg,#ff8f5e 0%,#d97706 100%);
+  --red:#ef4444;--red-light:#f87171;
+  --red-g:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);
+  --purple:#c084fc;--purple-light:#d8b4fe;
+  --purple-g:linear-gradient(135deg,#c084fc 0%,#7c3aed 100%);
+  --teal:#14b8a6;--teal-light:#2dd4bf;
+  --teal-g:linear-gradient(135deg,#14b8a6 0%,#0d9488 100%);
+  --yellow:#fbbf24;
+  --radius:16px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
+  --shadow-md:0 8px 24px rgba(0,0,0,0.25);
+}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--bg) 0%,var(--bg-alt) 100%);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle 800px at 20% 50%,rgba(79,158,255,0.08) 0%,transparent 100%),
+             radial-gradient(circle 600px at 80% 80%,rgba(16,201,129,0.06) 0%,transparent 100%);}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:200;background:rgba(30,37,55,0.85);backdrop-filter:blur(30px);
+  border-bottom:1px solid var(--border);padding:0 32px;height:68px;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.brand{display:flex;align-items:center;gap:14px;font-family:'Poppins',sans-serif;font-size:19px;
+  font-weight:700;background:var(--blue-g);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:var(--blue-g);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 4px 16px rgba(79,158,255,0.3);}
+.topbar-actions{display:flex;gap:10px;align-items:center;}
+.btn-export{display:flex;align-items:center;gap:8px;background:var(--green-g);color:#fff;
+  border:none;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;
+  cursor:pointer;font-family:'Inter',sans-serif;box-shadow:0 4px 16px rgba(16,201,129,0.3);
+  transition:all 0.3s;text-decoration:none;}
+.btn-export:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(16,201,129,0.4);}
+.btn-refresh{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.05);
+  color:var(--text-secondary);border:1px solid var(--border-light);padding:10px 18px;
+  border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;transition:all 0.25s;}
+.btn-refresh:hover{background:rgba(255,255,255,0.08);color:var(--text);}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:8px;padding:10px 32px;
+  background:rgba(255,255,255,0.02);border-bottom:1px solid var(--border);
+  font-size:13px;position:relative;z-index:1;flex-wrap:wrap;}
+.bc-item{display:flex;align-items:center;gap:6px;color:var(--text-secondary);
+  cursor:pointer;padding:5px 10px;border-radius:7px;transition:all 0.2s;font-weight:500;}
+.bc-item:hover{background:rgba(79,158,255,0.08);color:var(--blue-light);}
+.bc-item.active{color:var(--blue-light);font-weight:700;background:rgba(79,158,255,0.06);}
+.bc-sep{color:var(--text-muted);font-size:14px;}
+
+/* MAIN */
+.main{position:relative;z-index:1;padding:28px 32px;max-width:1920px;margin:0 auto;}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px;display:flex;align-items:flex-start;
+  justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.page-title{font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;
+  margin-bottom:5px;letter-spacing:-0.6px;}
+.page-sub{color:var(--text-secondary);font-size:13px;}
+.level-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;
+  border-radius:9px;background:rgba(79,158,255,0.1);
+  border:1px solid rgba(79,158,255,0.25);color:var(--blue-light);
+  font-size:12px;font-weight:700;}
+
+/* FILTER PANEL */
+.filter-panel{background:rgba(30,37,55,0.5);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 22px;margin-bottom:24px;display:flex;flex-direction:column;
+  gap:14px;box-shadow:var(--shadow-sm);}
+.filter-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.filter-presets{display:flex;flex-wrap:wrap;gap:7px;}
+.preset-btn{padding:8px 14px;background:rgba(255,255,255,0.04);
+  color:var(--text-secondary);border:1px solid var(--border-light);
+  border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;
+  font-weight:600;cursor:pointer;transition:all 0.22s;white-space:nowrap;}
+.preset-btn:hover{background:var(--glass-hover);color:var(--blue-light);border-color:var(--blue);}
+.preset-btn.active{background:var(--blue-g);color:#fff;border-color:transparent;
+  box-shadow:0 4px 14px rgba(79,158,255,0.35);}
+.filter-divider{width:1px;height:28px;background:var(--border);flex-shrink:0;}
+.filter-group{display:flex;align-items:center;gap:8px;}
+.filter-label{font-size:11px;font-weight:700;color:var(--text-muted);
+  text-transform:uppercase;letter-spacing:0.4px;white-space:nowrap;}
+.filter-input,.filter-select{padding:9px 13px;border:1px solid var(--border-light);
+  border-radius:7px;background:rgba(255,255,255,0.03);color:var(--text);
+  font-family:'Inter',sans-serif;font-size:12px;transition:all 0.22s;min-width:140px;}
+.filter-input:focus,.filter-select:focus{outline:none;border-color:var(--blue);
+  background:rgba(79,158,255,0.05);box-shadow:0 0 0 3px rgba(79,158,255,0.1);}
+.filter-select option{background:#1e2537;}
+.btn-apply{display:flex;align-items:center;gap:7px;padding:9px 18px;
+  background:var(--blue-g);color:#fff;border:none;border-radius:7px;
+  font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:all 0.25s;box-shadow:0 4px 14px rgba(79,158,255,0.25);}
+.btn-apply:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(79,158,255,0.35);}
+.btn-apply:disabled{opacity:0.6;transform:none;}
+.btn-reset{padding:9px 16px;background:rgba(255,255,255,0.04);color:var(--text-secondary);
+  border:1px solid var(--border-light);border-radius:7px;font-size:12px;
+  font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.22s;}
+.btn-reset:hover{background:var(--glass-hover);color:var(--text);}
+.badge-filter{display:inline-block;padding:5px 11px;background:rgba(79,158,255,0.1);
+  border:1px solid rgba(79,158,255,0.25);border-radius:7px;color:var(--blue-light);
+  font-size:11px;font-weight:700;}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:14px;margin-bottom:24px;}
+.kpi-card{background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.01) 100%);
+  border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  position:relative;overflow:hidden;transition:all 0.3s;cursor:default;}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-g);}
+.kpi-card.k-green::before{background:var(--green-g)}
+.kpi-card.k-orange::before{background:var(--orange-g)}
+.kpi-card.k-red::before{background:var(--red-g)}
+.kpi-card.k-purple::before{background:var(--purple-g)}
+.kpi-card.k-teal::before{background:var(--teal-g)}
+.kpi-card.k-yellow::before{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+.kpi-card:hover{transform:translateY(-4px);border-color:var(--border-light);
+  box-shadow:0 10px 32px rgba(0,0,0,0.25);}
+.kpi-label{font-size:10px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;
+  color:var(--text-muted);margin-bottom:7px;}
+.kpi-val{font-family:'Poppins',sans-serif;font-size:22px;font-weight:800;
+  letter-spacing:-0.6px;color:var(--blue-light);margin-bottom:4px;}
+.kpi-card.k-green  .kpi-val{color:var(--green-light)}
+.kpi-card.k-orange .kpi-val{color:var(--orange-light)}
+.kpi-card.k-red    .kpi-val{color:var(--red-light)}
+.kpi-card.k-purple .kpi-val{color:var(--purple-light)}
+.kpi-card.k-teal   .kpi-val{color:var(--teal-light)}
+.kpi-card.k-yellow .kpi-val{color:var(--yellow)}
+.kpi-sub{font-size:10px;color:var(--text-secondary);}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));
+  gap:16px;margin-bottom:24px;}
+.chart-card{background:rgba(30,37,55,0.5);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow-sm);transition:all 0.3s;}
+.chart-card:hover{border-color:var(--border-light);box-shadow:0 6px 24px rgba(0,0,0,0.2);}
+.chart-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.chart-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:var(--text);}
+.chart-badge{font-size:10px;color:var(--text-secondary);background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);padding:3px 9px;border-radius:5px;}
+.chart-container{position:relative;height:250px;}
+
+/* MIS CARDS */
+.mis-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;margin-bottom:24px;}
+.mis-card{background:rgba(30,37,55,0.6);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;}
+.mis-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue-g);}
+.mis-card.mc-green::before{background:var(--green-g)}
+.mis-card.mc-orange::before{background:var(--orange-g)}
+.mis-card.mc-purple::before{background:var(--purple-g)}
+.mis-card.mc-teal::before{background:var(--teal-g)}
+.mis-card.mc-red::before{background:var(--red-g)}
+.mis-card:hover{transform:translateY(-5px);border-color:rgba(79,158,255,0.35);
+  box-shadow:0 12px 40px rgba(79,158,255,0.12);}
+.mis-card.selected{border-color:rgba(79,158,255,0.5);background:rgba(79,158,255,0.07);
+  box-shadow:0 0 0 2px rgba(79,158,255,0.25),0 8px 32px rgba(79,158,255,0.15);}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.mc-name{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;color:var(--text);}
+.mc-icon{width:36px;height:36px;border-radius:9px;background:var(--blue-g);
+  display:flex;align-items:center;justify-content:center;font-size:17px;}
+.mc-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.mc-stat{background:rgba(255,255,255,0.03);border:1px solid var(--border);
+  border-radius:7px;padding:9px 11px;}
+.mc-stat-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;
+  color:var(--text-muted);margin-bottom:3px;}
+.mc-stat-val{font-family:'Poppins',sans-serif;font-size:15px;font-weight:800;color:var(--blue-light);}
+.mis-card.mc-green  .mc-stat-val{color:var(--green-light)}
+.mis-card.mc-orange .mc-stat-val{color:var(--orange-light)}
+.mis-card.mc-purple .mc-stat-val{color:var(--purple-light)}
+.mis-card.mc-teal   .mc-stat-val{color:var(--teal-light)}
+.mis-card.mc-red    .mc-stat-val{color:var(--red-light)}
+.mc-btn{width:100%;padding:8px;text-align:center;background:rgba(79,158,255,0.07);
+  border:1px solid rgba(79,158,255,0.18);border-radius:7px;color:var(--blue-light);
+  font-size:11px;font-weight:700;transition:all 0.22s;}
+.mis-card:hover .mc-btn{background:rgba(79,158,255,0.14);border-color:rgba(79,158,255,0.35);}
+
+/* SECTION / TABLE */
+.section{background:rgba(30,37,55,0.5);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.section-header{padding:16px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.section-title{font-family:'Poppins',sans-serif;font-size:15px;font-weight:700;
+  color:var(--text);display:flex;align-items:center;gap:8px;}
+.section-badge{font-size:11px;color:var(--text-secondary);background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);padding:4px 10px;border-radius:7px;font-weight:600;}
+
+.tbl-wrap{overflow-x:auto;max-height:500px;}
+table.data-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:900px;}
+.data-tbl thead th{padding:11px 14px;text-align:right;font-size:10px;font-weight:700;
+  letter-spacing:0.4px;text-transform:uppercase;color:var(--text-muted);
+  border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0;
+  background:rgba(30,37,55,0.95);z-index:3;backdrop-filter:blur(10px);}
+.data-tbl thead th:first-child,.data-tbl thead th:nth-child(2){text-align:left;}
+.data-tbl tbody td{padding:10px 14px;text-align:right;
+  border-bottom:1px solid rgba(255,255,255,0.03);color:var(--text);
+  font-variant-numeric:tabular-nums;white-space:nowrap;}
+.data-tbl tbody td:first-child{text-align:left;font-weight:700;position:sticky;left:0;
+  background:rgba(30,37,55,0.8);border-right:1px solid var(--border);z-index:1;min-width:130px;}
+.data-tbl tbody tr.drill-row{cursor:pointer;}
+.data-tbl tbody tr.drill-row:hover td{background:rgba(79,158,255,0.05);}
+.data-tbl tbody tr.drill-row:hover td:first-child{background:rgba(79,158,255,0.08);color:var(--blue-light);}
+.data-tbl tfoot td{padding:11px 14px;font-weight:700;color:var(--blue-light);
+  text-align:right;font-variant-numeric:tabular-nums;
+  background:rgba(79,158,255,0.07);border-top:2px solid var(--blue);}
+.data-tbl tfoot td:first-child{text-align:left;position:sticky;left:0;background:rgba(79,158,255,0.09);}
+.data-tbl tfoot td:nth-child(2){text-align:left;}
+
+.drill-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;
+  font-size:11px;font-weight:700;background:rgba(79,158,255,0.08);color:var(--blue-light);
+  border:1px solid rgba(79,158,255,0.18);cursor:pointer;transition:all 0.2s;}
+.drill-tag:hover{background:rgba(79,158,255,0.16);border-color:rgba(79,158,255,0.35);}
+
+/* DRILL PANELS */
+.drill-panel{background:rgba(30,37,55,0.75);backdrop-filter:blur(20px);
+  border:1px solid rgba(79,158,255,0.18);border-radius:var(--radius);
+  margin-bottom:22px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(79,158,255,0.08),var(--shadow-md);display:none;}
+.drill-panel.visible{display:block;animation:slideDown 0.3s ease;}
+.loan-panel{background:rgba(30,37,55,0.75);backdrop-filter:blur(20px);
+  border:1px solid rgba(16,201,129,0.18);border-radius:var(--radius);
+  margin-bottom:22px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(16,201,129,0.06),var(--shadow-md);display:none;}
+.loan-panel.visible{display:block;animation:slideDown 0.3s ease;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.drill-panel-header{padding:14px 22px;background:rgba(79,158,255,0.07);
+  border-bottom:1px solid rgba(79,158,255,0.12);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.loan-panel-header{padding:14px 22px;background:rgba(16,201,129,0.07);
+  border-bottom:1px solid rgba(16,201,129,0.12);
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.drill-panel-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;
+  color:var(--blue-light);display:flex;align-items:center;gap:8px;}
+.loan-panel-title{font-family:'Poppins',sans-serif;font-size:14px;font-weight:700;
+  color:var(--green-light);display:flex;align-items:center;gap:8px;}
+.drill-close{padding:6px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:6px;color:var(--text-secondary);font-size:11px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;}
+.drill-close:hover{background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.3);color:var(--red-light);}
+.drill-loading{padding:50px;text-align:center;color:var(--text-secondary);}
+
+/* MISC */
+.empty-state{padding:60px 30px;text-align:center;color:var(--text-secondary);}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.5;}
+.empty-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.empty-sub{font-size:12px;opacity:0.7;}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid rgba(255,255,255,0.1);
+  border-top-color:var(--blue);border-radius:50%;animation:spin 0.7s linear infinite;}
+.spinner-sm{width:12px;height:12px;border-width:2px;display:inline-block;
+  border:2px solid rgba(255,255,255,0.1);border-top-color:var(--blue);
+  border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:5px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:85px;right:22px;background:rgba(30,37,55,0.95);
+  backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:9px;
+  padding:13px 18px;color:var(--text);font-size:12px;font-weight:500;
+  box-shadow:var(--shadow-md);z-index:9999;opacity:0;transform:translateX(16px);
+  transition:all 0.32s;display:flex;align-items:center;gap:9px;max-width:360px;}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.success{border-left:3px solid var(--green-light)}
+.toast.error{border-left:3px solid var(--red-light)}
+.toast.info{border-left:3px solid var(--blue-light)}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,0.02)}
+::-webkit-scrollbar-thumb{background:rgba(79,158,255,0.18);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(79,158,255,0.32)}
+
+@media(max-width:900px){
+  .main{padding:16px}.topbar{padding:0 16px;height:60px}
+  .charts-grid{grid-template-columns:1fr}.mis-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}.breadcrumb{padding:8px 16px}
+}
+@media(max-width:600px){.kpi-strip{grid-template-columns:1fr}.page-title{font-size:20px}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="brand">
+    <a href="{{ back_url }}" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:6px;margin-right:6px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </a>
+    <div class="brand-icon">👤</div>
+    MIS Dashboard
+  </div>
+  <div class="topbar-actions">
+    <button class="btn-refresh" onclick="refreshCache()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Refresh Data
+    </button>
+    <button class="btn-export" onclick="downloadExcel()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><polyline points="9 14 12 17 15 14"/></svg>
+      Export Excel
+    </button>
+  </div>
+</nav>
+
+<div class="breadcrumb">
+  <span class="bc-item active" id="bc-all" onclick="navTo('all')">🌐 All MIS</span>
+  <span class="bc-sep" id="bc-s1" style="display:none">›</span>
+  <span class="bc-item" id="bc-mis" onclick="navTo('mis')" style="display:none">👤 <span id="bc-mis-name"></span></span>
+  <span class="bc-sep" id="bc-s2" style="display:none">›</span>
+  <span class="bc-item" id="bc-bucket" onclick="navTo('bucket')" style="display:none">🗂️ <span id="bc-bucket-name"></span></span>
+  <span class="bc-sep" id="bc-s3" style="display:none">›</span>
+  <span class="bc-item" id="bc-exec" style="display:none">🧑‍💼 <span id="bc-exec-name"></span></span>
+</div>
+
+<div class="main">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title" id="pageTitle">👤 MIS-wise Performance</h1>
+      <p class="page-sub">Click MIS → Bucket → Executive → Loans &nbsp;·&nbsp; {{ current_date }}</p>
+    </div>
+    <span class="level-badge" id="levelBadge">📊 All MIS</span>
+  </div>
+
+  <div class="filter-panel">
+    <div class="filter-row">
+      <div class="filter-presets">
+        <button class="preset-btn" data-p="today"      onclick="setPreset('today')">📅 Today</button>
+        <button class="preset-btn active" data-p="yesterday" onclick="setPreset('yesterday')">⏪ Yesterday</button>
+        <button class="preset-btn" data-p="7days"      onclick="setPreset('7days')">📊 7 Days</button>
+        <button class="preset-btn" data-p="30days"     onclick="setPreset('30days')">📈 30 Days</button>
+        <button class="preset-btn" data-p="thismonth"  onclick="setPreset('thismonth')">🗓️ This Month</button>
+        <button class="preset-btn" data-p="all"        onclick="setPreset('all')">🌐 All Data</button>
+      </div>
+      <div class="filter-divider"></div>
+      <div class="filter-group">
+        <label class="filter-label">From</label>
+        <input type="date" id="dateFrom" class="filter-input" value="{{ date_from }}"/>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">To</label>
+        <input type="date" id="dateTo" class="filter-input" value="{{ date_to }}"/>
+      </div>
+      <div class="filter-divider"></div>
+      
+      <div class="filter-group">
+        <label class="filter-label">MIS</label>
+        <select id="misFilter" class="filter-select" onchange="onMISSelect()"
+          {% if enforced_mis %} 
+              disabled 
+              style="background-color: rgba(16,201,129,0.1); color: var(--green-light); border-color: var(--green); cursor: not-allowed;" 
+              title="Locked to your Profile"
+          {% endif %}>
+          
+          {% if enforced_mis %}
+              <option value="{{ enforced_mis }}" selected>🔒 {{ enforced_mis }} (You)</option>
+          {% else %}
+              <option value="">All MIS</option>
+              {% for m in mis_list %}
+                <option value="{{ m.code }}">{{ m.name or m.code }} ({{ m.code }})</option>
+              {% endfor %}
+          {% endif %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Bucket</label>
+        <select id="bucketFilter" class="filter-select">
+          <option value="">All Buckets</option>
+          {% for b in buckets %}<option value="{{ b }}">{{ b }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-apply" id="applyBtn" onclick="applyFilter()">
+          <span id="applyTxt">📊 Apply</span>
+        </button>
+        <button class="btn-reset" onclick="resetFilter()">↻ Reset</button>
+      </div>
+      <span class="badge-filter" id="rowBadge">{{ filter_info.filtered_rows }} / {{ filter_info.original_rows }} rows</span>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label">Total Visits</div>
+      <div class="kpi-val" id="kpi-visits">{{ "{:,.0f}".format(kpis.total_visits) }}</div>
+      <div class="kpi-sub">NO_OF_VISIT</div>
+    </div>
+    <div class="kpi-card k-green">
+      <div class="kpi-label">EMI Received</div>
+      <div class="kpi-val" id="kpi-emi">{{ "{:,.0f}".format(kpis.total_emi_received) }}</div>
+      <div class="kpi-sub">Customers paid</div>
+    </div>
+    <div class="kpi-card k-teal">
+      <div class="kpi-label">Total POS</div>
+      <div class="kpi-val" id="kpi-pos">{{ "{:,.0f}".format(kpis.total_pos) }}</div>
+      <div class="kpi-sub">Outstanding</div>
+    </div>
+    <div class="kpi-card k-purple">
+      <div class="kpi-label">Collection Amount</div>
+      <div class="kpi-val" id="kpi-collection">{{ "{:,.0f}".format(kpis.total_collection) }}</div>
+      <div class="kpi-sub">Total recovered</div>
+    </div>
+    <div class="kpi-card k-orange">
+      <div class="kpi-label">Roll Back Count</div>
+      <div class="kpi-val" id="kpi-rollback">{{ "{:,.0f}".format(kpis.total_rollback) }}</div>
+      <div class="kpi-sub">Cases rolled back</div>
+    </div>
+    <div class="kpi-card k-red">
+      <div class="kpi-label">Roll Back POS</div>
+      <div class="kpi-val" id="kpi-rollback-pos">{{ "{:,.0f}".format(kpis.total_rollback_pos) }}</div>
+      <div class="kpi-sub">POS rolled back</div>
+    </div>
+    <div class="kpi-card k-yellow">
+      <div class="kpi-label">Fund Loan Coll</div>
+      <div class="kpi-val" id="kpi-fund">{{ "{:,.0f}".format(kpis.total_fund_loan) }}</div>
+      <div class="kpi-sub">Fund loan collection</div>
+    </div>
+    <div class="kpi-card k-teal">
+      <div class="kpi-label">SME &amp; PL Collection</div>
+      <div class="kpi-val" id="kpi-sme">{{ "{:,.0f}".format(kpis.total_sme_pl) }}</div>
+      <div class="kpi-sub">SME &amp; PL</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">📊 Collection by MIS</span>
+        <span class="chart-badge" id="c1badge">Overview</span>
+      </div>
+      <div class="chart-container"><canvas id="collectionChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">🎯 Visits vs Collection</span>
+        <span class="chart-badge">Comparison</span>
+      </div>
+      <div class="chart-container"><canvas id="visitChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">🥧 POS Distribution</span>
+        <span class="chart-badge" id="c3badge">By MIS</span>
+      </div>
+      <div class="chart-container"><canvas id="posChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">⚠️ Roll Back Analysis</span>
+        <span class="chart-badge">Risk View</span>
+      </div>
+      <div class="chart-container"><canvas id="rollbackChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">👤 MIS Overview</div>
+      <span class="section-badge" id="misCardBadge">{{ mis_summary|length }} MIS</span>
+    </div>
+  </div>
+  <div class="mis-grid" id="misGrid">
+    {% set mc_colors = ['','mc-green','mc-orange','mc-purple','mc-teal','mc-red'] %}
+    {% set mc_icons  = ['👤','🧑‍💼','👨‍💼','👩‍💼','🕵️','👔'] %}
+    {% set mc_grads  = ['blue','green','orange','purple','teal','red'] %}
+    {% for m in mis_summary %}
+    {% set idx = loop.index0 %}
+    <div class="mis-card {{ mc_colors[idx % 6] }}"
+         onclick="selectMIS('{{ m.mis_code|e }}', '{{ m.mis_name|e }}', this)">
+      <div class="mc-top">
+        <div class="mc-name">{{ m.mis_name or m.mis_code }}</div>
+        <div class="mc-icon" style="background:var(--{{ mc_grads[idx % 6] }}-g)">
+          {{ mc_icons[idx % 6] }}
+        </div>
+      </div>
+      <div class="mc-stats">
+        <div class="mc-stat">
+          <div class="mc-stat-label">Visits</div>
+          <div class="mc-stat-val">{{ "{:,.0f}".format(m.no_of_visit or 0) }}</div>
+        </div>
+        <div class="mc-stat">
+          <div class="mc-stat-label">Collection</div>
+          <div class="mc-stat-val">{{ "{:,.0f}".format(m.collection_amount or 0) }}</div>
+        </div>
+        <div class="mc-stat">
+          <div class="mc-stat-label">POS</div>
+          <div class="mc-stat-val">{{ "{:,.0f}".format(m.pos or 0) }}</div>
+        </div>
+        <div class="mc-stat">
+          <div class="mc-stat-label">EMI Recv</div>
+          <div class="mc-stat-val">{{ "{:,.0f}".format(m.no_of_emi_received or 0) }}</div>
+        </div>
+      </div>
+      <div class="mc-btn">🔍 View Buckets →</div>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👤</div>
+      <div class="empty-title">No MIS data found</div>
+      <div class="empty-sub">Try selecting All Data or a wider date range</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title" id="mainTitle">📊 MIS × Bucket Report</div>
+      <span class="section-badge" id="mainBadge">{{ bucket_rows|length }} rows</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th>MIS Name</th><th>Bucket</th>
+            <th>Visits</th><th>EMI Recv</th><th>POS</th><th>Collection</th>
+            <th>SME &amp; PL</th><th>POS w/ EMI</th>
+            <th>FL Visit</th><th>FL POS</th><th>FL Coll</th><th>FL RB POS</th>
+            <th>Roll Back</th><th>RB POS</th>
+            <th>Total Amt</th><th>Credit Amt</th>
+          </tr>
+        </thead>
+        <tbody id="mainBody">
+          {% for r in bucket_rows %}
+          <tr class="drill-row" onclick="openBucketDrill('{{ r.mis_code|e }}','{{ r.mis_name|e }}','{{ r.bucket|e }}')">
+            <td>{{ r.mis_name or r.mis_code }}</td>
+            <td><span class="drill-tag">{{ r.bucket }} ›</span></td>
+            <td>{{ "{:,.0f}".format(r.no_of_visit or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.no_of_emi_received or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.collection_amount or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.sme_pl_collection or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.pos_with_emi or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.fund_loan_visit or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.fund_loan_pos_emi or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.fund_loan_collection or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.fund_loan_rollback_pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.rollback_count or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.rollback_pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.total_amount or 0) }}</td>
+            <td>{{ "{:,.0f}".format(r.credit_amount or 0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>TOTAL</td><td>{{ bucket_rows|length }} rows</td>
+            <td>{{ "{:,.0f}".format(totals.no_of_visit or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.no_of_emi_received or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.collection_amount or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.sme_pl_collection or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.pos_with_emi or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.fund_loan_visit or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.fund_loan_pos_emi or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.fund_loan_collection or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.fund_loan_rollback_pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.rollback_count or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.rollback_pos or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.total_amount or 0) }}</td>
+            <td>{{ "{:,.0f}".format(totals.credit_amount or 0) }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% if not bucket_rows %}
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">No data for selected filters</div>
+      <div class="empty-sub">Try adjusting date range or selecting All Data</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="drill-panel" id="execPanel">
+    <div class="drill-panel-header">
+      <div class="drill-panel-title">🧑‍💼 <span id="execPanelTitle">Executive Detail</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="section-badge" id="execBadge"></span>
+        <button class="drill-close" onclick="closePanel('exec')">✕ Close</button>
+      </div>
+    </div>
+    <div id="execContent"><div class="drill-loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <div class="loan-panel" id="loanPanel">
+    <div class="loan-panel-header">
+      <div class="loan-panel-title">📋 <span id="loanPanelTitle">Loan Detail</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="section-badge" id="loanBadge"></span>
+        <button class="drill-close" onclick="closePanel('loan')">✕ Close</button>
+      </div>
+    </div>
+    <div id="loanContent"><div class="drill-loading"><div class="spinner"></div></div></div>
+  </div>
+
+</div><div class="toast" id="toast"></div>
+
+<script>
+// ==================== STATE ====================
+const S = { showAll:false, mis:null, misName:null, bucket:null, exec:null };
+
+// ==================== CHARTS ====================
+const COLORS=['#4f9eff','#10c981','#ff8f5e','#c084fc','#14b8a6','#ef4444','#fbbf24','#6bb3ff','#34d399'];
+const COPTS={responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{labels:{color:'#a0b0cc',font:{family:"'Inter'",size:11,weight:'600'},padding:12,usePointStyle:true}}}};
+
+let CH={};
+
+function initCharts(){
+  CH.collection=new Chart(document.getElementById('collectionChart').getContext('2d'),{
+    type:'bar',data:{labels:[],datasets:[{label:'Collection',data:[],backgroundColor:COLORS,borderRadius:6,borderSkipped:false}]},
+    options:{...COPTS,scales:{y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#a0b0cc',font:{size:10}}},
+      x:{grid:{display:false},ticks:{color:'#a0b0cc',font:{size:10},maxRotation:30}}},
+      onClick:(e,els)=>{ if(els.length) { 
+          const name = CH.collection.data.labels[els[0].index];
+          selectMIS(name, name, null); 
+      }}}
+  });
+  CH.visit=new Chart(document.getElementById('visitChart').getContext('2d'),{
+    type:'bar',data:{labels:[],datasets:[
+      {label:'Visits',data:[],backgroundColor:'rgba(79,158,255,0.7)',borderRadius:5},
+      {label:'Collection',data:[],backgroundColor:'rgba(16,201,129,0.7)',borderRadius:5}]},
+    options:{...COPTS,scales:{y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#a0b0cc',font:{size:10}}},
+      x:{grid:{display:false},ticks:{color:'#a0b0cc',font:{size:10},maxRotation:30}}}}
+  });
+  CH.pos=new Chart(document.getElementById('posChart').getContext('2d'),{
+    type:'doughnut',data:{labels:[],datasets:[{data:[],backgroundColor:COLORS,borderColor:'rgba(30,37,55,0.8)',borderWidth:3,hoverOffset:8}]},
+    options:{...COPTS,cutout:'60%',plugins:{...COPTS.plugins,legend:{...COPTS.plugins.legend,position:'right'}}}
+  });
+  CH.rollback=new Chart(document.getElementById('rollbackChart').getContext('2d'),{
+    type:'bar',data:{labels:[],datasets:[
+      {label:'Roll Back Count',data:[],backgroundColor:'rgba(239,68,68,0.7)',borderRadius:5},
+      {label:'Roll Back POS',data:[],backgroundColor:'rgba(251,191,36,0.7)',borderRadius:5}]},
+    options:{...COPTS,scales:{y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#a0b0cc',font:{size:10}}},
+      x:{grid:{display:false},ticks:{color:'#a0b0cc',font:{size:10},maxRotation:30}}}}
+  });
+  
+  updateCharts({{ bucket_rows|tojson }}, 'mis_name');
+}
+
+function updateCharts(rows,gk){
+  const labels=[...new Set(rows.map(r=>r[gk] || r['mis_code'] || 'N/A'))];
+  const agg={};
+  labels.forEach(l=>agg[l]={coll:0,vis:0,pos:0,rb:0,rbp:0});
+  rows.forEach(r=>{
+    const k=r[gk] || r['mis_code'] || 'N/A';
+    agg[k].coll+=r.collection_amount||0;
+    agg[k].vis +=r.no_of_visit||0;
+    agg[k].pos +=r.pos||0;
+    agg[k].rb  +=r.rollback_count||0;
+    agg[k].rbp +=r.rollback_pos||0;
+  });
+  const up=(c,ls,ds)=>{c.data.labels=ls;ds.forEach((d,i)=>c.data.datasets[i].data=d);c.update('none');};
+  CH.collection.data.labels=labels;
+  CH.collection.data.datasets[0].data=labels.map(l=>agg[l].coll);
+  CH.collection.data.datasets[0].backgroundColor=labels.map((_,i)=>COLORS[i%COLORS.length]);
+  CH.collection.update('none');
+  up(CH.visit,labels,[labels.map(l=>agg[l].vis),labels.map(l=>agg[l].coll)]);
+  CH.pos.data.labels=labels;
+  CH.pos.data.datasets[0].data=labels.map(l=>agg[l].pos);
+  CH.pos.data.datasets[0].backgroundColor=labels.map((_,i)=>COLORS[i%COLORS.length]);
+  CH.pos.update('none');
+  up(CH.rollback,labels,[labels.map(l=>agg[l].rb),labels.map(l=>agg[l].rbp)]);
+  
+  document.getElementById('c1badge').textContent= (gk==='mis_name' || gk==='mis_code') ?'By MIS':'By Bucket';
+  document.getElementById('c3badge').textContent= (gk==='mis_name' || gk==='mis_code') ?'By MIS':'By Bucket';
+}
+
+// ==================== DATE PRESETS ====================
+function fd(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function setPreset(p){
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[data-p="${p}"]`)?.classList.add('active');
+  const today=new Date();
+  const fi=document.getElementById('dateFrom'),ti=document.getElementById('dateTo');
+  S.showAll=false; fi.disabled=false; ti.disabled=false;
+  if(p==='today')    { fi.value=ti.value=fd(today); }
+  else if(p==='yesterday'){ const y=new Date(today); y.setDate(today.getDate()-1); fi.value=ti.value=fd(y); }
+  else if(p==='7days')   { const s=new Date(today); s.setDate(today.getDate()-6); fi.value=fd(s); ti.value=fd(today); }
+  else if(p==='30days')  { const s=new Date(today); s.setDate(today.getDate()-29); fi.value=fd(s); ti.value=fd(today); }
+  else if(p==='thismonth'){ fi.value=fd(new Date(today.getFullYear(),today.getMonth(),1)); ti.value=fd(today); }
+  else if(p==='all')     { S.showAll=true; fi.disabled=true; ti.disabled=true; }
+  applyFilter();
+}
+
+// ==================== FILTER ====================
+function applyFilter(){
+  const btn=document.getElementById('applyBtn'),txt=document.getElementById('applyTxt');
+  btn.disabled=true; txt.innerHTML='<span class="spinner-sm"></span>Loading...';
+  fetch('/api/mis-dashboard/filter?'+buildParams())
+    .then(r=>r.json())
+    .then(d=>{
+      if(!d.success) throw new Error(d.error||'API error');
+      updateKPIs(d.kpis);
+      renderMISCards(d.mis_summary);
+      renderMainTable(d.bucket_rows,d.totals);
+      updateCharts(d.bucket_rows, S.mis?'bucket':'mis_name');
+      document.getElementById('rowBadge').textContent=`${d.filter_info.filtered_rows} / ${d.filter_info.original_rows} rows`;
+      document.getElementById('mainBadge').textContent=`${d.bucket_rows.length} rows`;
+      document.getElementById('misCardBadge').textContent=`${d.mis_summary.length} MIS`;
+      closePanel('exec');
+      showToast(`Loaded ${d.filter_info.filtered_rows} rows`,'success');
+    })
+    .catch(e=>showToast('Error: '+e.message,'error'))
+    .finally(()=>{ btn.disabled=false; txt.textContent='Apply'; });
+}
+
+// ── FIX: Respect locked MIS in reset ──
+function resetFilter(){
+  const misSel = document.getElementById('misFilter');
+  if(!misSel.disabled) {
+      misSel.value='';
+      S.mis=null; S.misName=null;
+  }
+  document.getElementById('bucketFilter').value='';
+  S.bucket=null; S.exec=null;
+  navTo('all');
+  setPreset('yesterday');
+}
+
+function onMISSelect(){
+  const sel=document.getElementById('misFilter');
+  const code = sel.value;
+  const name = sel.options[sel.selectedIndex].text.split('(')[0].trim();
+  if(code) selectMIS(code, name, null);
+  else { S.mis=null; S.misName=null; applyFilter(); }
+}
+
+function buildParams(){
+  const p=new URLSearchParams();
+  if(S.showAll){ p.set('show_all','1'); }
+  else{ p.set('date_from',document.getElementById('dateFrom').value); p.set('date_to',document.getElementById('dateTo').value); }
+  const ms=document.getElementById('misFilter').value;
+  const bk=document.getElementById('bucketFilter').value;
+  if(ms) p.set('mis',ms);
+  if(bk) p.set('bucket',bk);
+  if(S.exec) p.set('executive',S.exec);
+  return p.toString();
+}
+
+function addDP(p){
+  if(S.showAll) p.set('show_all','1');
+  else{ p.set('date_from',document.getElementById('dateFrom').value); p.set('date_to',document.getElementById('dateTo').value); }
+}
+
+// ==================== KPI UPDATE ====================
+function updateKPIs(k){
+  document.getElementById('kpi-visits').textContent     =fmt(k.total_visits);
+  document.getElementById('kpi-emi').textContent        =fmt(k.total_emi_received);
+  document.getElementById('kpi-pos').textContent        =fmt(k.total_pos);
+  document.getElementById('kpi-collection').textContent =fmt(k.total_collection);
+  document.getElementById('kpi-rollback').textContent   =fmt(k.total_rollback);
+  document.getElementById('kpi-rollback-pos').textContent=fmt(k.total_rollback_pos);
+  document.getElementById('kpi-fund').textContent       =fmt(k.total_fund_loan);
+  document.getElementById('kpi-sme').textContent        =fmt(k.total_sme_pl);
+}
+
+// ==================== MIS CARDS ====================
+const MC=['','mc-green','mc-orange','mc-purple','mc-teal','mc-red'];
+const MI=['👤','🧑‍💼','👨‍💼','👩‍💼','🕵️','👔'];
+const MG=['blue','green','orange','purple','teal','red'];
+
+function renderMISCards(summary){
+  const grid=document.getElementById('misGrid');
+  if(!summary||!summary.length){
+    grid.innerHTML=`<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-title">No MIS data</div></div>`;
+    return;
+  }
+  grid.innerHTML=summary.map((m,i)=>`
+    <div class="mis-card ${MC[i%6]}" onclick="selectMIS('${esc(m.mis_code)}','${esc(m.mis_name)}',this)">
+      <div class="mc-top">
+        <div class="mc-name">${esc(m.mis_name || m.mis_code)}</div>
+        <div class="mc-icon" style="background:var(--${MG[i%6]}-g)">${MI[i%6]}</div>
+      </div>
+      <div class="mc-stats">
+        <div class="mc-stat"><div class="mc-stat-label">Visits</div><div class="mc-stat-val">${fmt(m.no_of_visit)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-label">Collection</div><div class="mc-stat-val">${fmt(m.collection_amount)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-label">POS</div><div class="mc-stat-val">${fmt(m.pos)}</div></div>
+        <div class="mc-stat"><div class="mc-stat-label">EMI Recv</div><div class="mc-stat-val">${fmt(m.no_of_emi_received)}</div></div>
+      </div>
+      <div class="mc-btn">🔍 View Buckets →</div>
+    </div>`).join('');
+}
+
+function selectMIS(code, name, cardEl){
+  S.mis = code; S.misName = name; S.bucket = null; S.exec = null;
+  document.querySelectorAll('.mis-card').forEach(c=>c.classList.remove('selected'));
+  if(cardEl) cardEl.classList.add('selected');
+  document.getElementById('misFilter').value = code;
+  document.getElementById('pageTitle').textContent = `MIS: ${name || code}`;
+  document.getElementById('levelBadge').textContent = `MIS: ${name || code}`;
+  setBreadcrumb('mis', name || code);
+  applyFilter();
+}
+
+// ==================== MAIN TABLE ====================
+function renderMainTable(rows,totals){
+  const body=document.getElementById('mainBody');
+  if(!rows||!rows.length){ body.innerHTML=`<tr><td colspan="16" style="text-align:center;padding:40px;color:var(--text-muted)">No data</td></tr>`; return; }
+  body.innerHTML=rows.map(r=>`
+    <tr class="drill-row" onclick="openBucketDrill('${esc(r.mis_code)}','${esc(r.mis_name)}','${esc(r.bucket)}')">
+      <td>${esc(r.mis_name || r.mis_code || '—')}</td>
+      <td><span class="drill-tag">${esc(r.bucket||'—')} ›</span></td>
+      <td>${fmt(r.no_of_visit)}</td><td>${fmt(r.no_of_emi_received)}</td>
+      <td>${fmt(r.pos)}</td><td>${fmt(r.collection_amount)}</td>
+      <td>${fmt(r.sme_pl_collection)}</td><td>${fmt(r.pos_with_emi)}</td>
+      <td>${fmt(r.fund_loan_visit)}</td><td>${fmt(r.fund_loan_pos_emi)}</td>
+      <td>${fmt(r.fund_loan_collection)}</td><td>${fmt(r.fund_loan_rollback_pos)}</td>
+      <td>${fmt(r.rollback_count)}</td><td>${fmt(r.rollback_pos)}</td>
+      <td>${fmt(r.total_amount)}</td><td>${fmt(r.credit_amount)}</td>
+    </tr>`).join('');
+}
+
+// ==================== BUCKET TO EXEC DRILL ====================
+function openBucketDrill(misCode, misName, bucket){
+  S.mis = misCode; S.misName = misName; S.bucket = bucket; S.exec = null;
+  
+  setBreadcrumb('bucket', bucket);
+  document.getElementById('levelBadge').textContent=`${misName || misCode} > ${bucket}`;
+  
+  document.getElementById('execPanelTitle').textContent=`Executives — ${misName || misCode} | ${bucket}`;
+  document.getElementById('execContent').innerHTML=`<div class="drill-loading"><div class="spinner"></div><div style="margin-top:10px;font-size:12px;color:var(--text-secondary)">Loading Executives...</div></div>`;
+  
+  document.getElementById('execPanel').classList.add('visible');
+  document.getElementById('execPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  closePanel('loan');
+  
+  const p=new URLSearchParams(); addDP(p);
+  p.set('mis', misCode); p.set('bucket', bucket);
+  
+  fetch('/api/mis-dashboard/executive?'+p)
+    .then(r=>r.json())
+    .then(d=>{
+      if(!d.success) throw new Error(d.error);
+      renderExecTable(d.exec_rows, d.totals, misCode, misName, bucket);
+      document.getElementById('execBadge').textContent=`${d.count} executives`;
+      showToast(`${d.count} Executives found`,'info');
+    })
+    .catch(e=>{ document.getElementById('execContent').innerHTML=errHTML(e.message); });
+}
+
+function renderExecTable(rows, totals, misCode, misName, bucket){
+  if(!rows||!rows.length){
+    document.getElementById('execContent').innerHTML=`<div class="empty-state"><div class="empty-icon">🧑‍💼</div><div class="empty-title">No executive data</div></div>`; return;
+  }
+  document.getElementById('execContent').innerHTML=`
+    <div class="tbl-wrap"><table class="data-tbl">
+      <thead><tr><th>Executive</th><th>Code</th><th>Visits</th><th>EMI Recv</th>
+        <th>POS</th><th>Collection</th><th>SME &amp; PL</th><th>FL Coll</th>
+        <th>Roll Back</th><th>RB POS</th><th>Total Amt</th><th>Credit Amt</th></tr></thead>
+      <tbody>${rows.map(r=>`
+        <tr class="drill-row" onclick="openLoanDrill('${esc(misCode)}','${esc(misName)}','${esc(bucket)}','${esc(r.executive_code)}','${esc(r.executive_name)}')">
+          <td><span class="drill-tag">🧑‍💼 ${esc(r.executive_name||'—')} ›</span></td>
+          <td style="color:var(--text-secondary);font-size:11px">${esc(r.executive_code||'—')}</td>
+          <td>${fmt(r.no_of_visit)}</td><td>${fmt(r.no_of_emi_received)}</td>
+          <td>${fmt(r.pos)}</td><td>${fmt(r.collection_amount)}</td>
+          <td>${fmt(r.sme_pl_collection)}</td><td>${fmt(r.fund_loan_collection)}</td>
+          <td>${fmt(r.rollback_count)}</td><td>${fmt(r.rollback_pos)}</td>
+          <td>${fmt(r.total_amount)}</td><td>${fmt(r.credit_amount)}</td>
+        </tr>`).join('')}
+      </tbody>
+      <tfoot><tr>
+        <td colspan="2">TOTAL (${rows.length})</td>
+        <td>${fmt(totals.no_of_visit||0)}</td><td>${fmt(totals.no_of_emi_received||0)}</td>
+        <td>${fmt(totals.pos||0)}</td><td>${fmt(totals.collection_amount||0)}</td>
+        <td>${fmt(totals.sme_pl_collection||0)}</td><td>${fmt(totals.fund_loan_collection||0)}</td>
+        <td>${fmt(totals.rollback_count||0)}</td><td>${fmt(totals.rollback_pos||0)}</td>
+        <td>${fmt(totals.total_amount||0)}</td><td>${fmt(totals.credit_amount||0)}</td>
+      </tr></tfoot>
+    </table></div>`;
+}
+
+// ==================== LOAN DRILL ====================
+function openLoanDrill(misCode, misName, bucket, execCode, execName){
+  S.exec = execCode;
+  setBreadcrumb('exec', execName);
+  document.getElementById('loanPanelTitle').textContent=`Loans — ${execName}`;
+  document.getElementById('loanContent').innerHTML=`<div class="drill-loading"><div class="spinner"></div><div style="margin-top:10px;font-size:12px;color:var(--text-secondary)">Loading loans...</div></div>`;
+  
+  document.getElementById('loanPanel').classList.add('visible');
+  document.getElementById('loanPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  
+  const p=new URLSearchParams(); addDP(p);
+  p.set('mis', misCode); p.set('bucket', bucket); p.set('executive', execCode);
+  
+  fetch('/api/mis-dashboard/loan-detail?'+p)
+    .then(r=>r.json())
+    .then(d=>{
+      if(!d.success) throw new Error(d.error);
+      renderLoanTable(d.records, d.columns, d.count);
+      document.getElementById('loanBadge').textContent=`${d.shown}/${d.count} loans`;
+      showToast(`${d.count} loans`,'info');
+    })
+    .catch(e=>{ document.getElementById('loanContent').innerHTML=errHTML(e.message); });
+}
+
+function renderLoanTable(records,columns,total){
+  if(!records||!records.length){
+    document.getElementById('loanContent').innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No loans found</div></div>`; return;
+  }
+  const LBL={loan_no:'Loan No',loan_type:'Loan Type',product_details:'Product',bucket:'Bucket',
+    pos:'POS',collection_amount:'Collection',emi:'EMI',amount_deposit:'Deposit',
+    amount_deposit_date:'Date',process_status:'Status',write_off:'Write Off',
+    rollback_count:'RB Count',rollback_pos:'RB POS',no_of_visit:'Visits',
+    no_of_emi_received:'EMI Recv',fund_loan_collection:'FL Coll',
+    sme_pl_collection:'SME PL',executive_name:'Executive',
+    executive_code:'Exec Code',mis_code:'MIS Code',mis_name:'MIS Name',
+    cluster_name:'Cluster'};
+    
+  document.getElementById('loanContent').innerHTML=`
+    <div class="tbl-wrap"><table class="data-tbl" style="min-width:1200px">
+      <thead><tr>${columns.map(c=>`<th>${LBL[c]||c}</th>`).join('')}</tr></thead>
+      <tbody>${records.map(r=>`<tr>${columns.map(c=>{
+        const v=r[c];
+        if(v===null||v===undefined||v==='—') return `<td style="color:var(--text-muted)">—</td>`;
+        if(typeof v==='number') return `<td>${fmt(v)}</td>`;
+        return `<td>${String(v)}</td>`;
+      }).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    ${total>records.length?`<div style="padding:8px 18px;font-size:11px;color:var(--text-muted)">Showing ${records.length} of ${total} records</div>`:''}`;
+}
+
+// ==================== PANELS ====================
+function closePanel(w){
+  if(w==='loan'){ document.getElementById('loanPanel').classList.remove('visible'); S.exec=null; }
+  if(w==='exec'){ document.getElementById('execPanel').classList.remove('visible'); S.exec=null; closePanel('loan'); }
+}
+
+// ==================== BREADCRUMB ====================
+function setBreadcrumb(level,name){
+  const sh=(id,v)=>{ document.getElementById(id).style.display=v?'':'none'; };
+  document.querySelectorAll('.bc-item').forEach(b=>b.classList.remove('active'));
+  
+  const misSel = document.getElementById('misFilter');
+  
+  if(level==='all'){
+    sh('bc-s1',false);sh('bc-mis',false);sh('bc-s2',false);sh('bc-bucket',false);
+    sh('bc-s3',false);sh('bc-exec',false);
+    document.getElementById('bc-all').classList.add('active');
+  }
+  if(level==='mis'){
+    // If the MIS is locked, hide the 'All MIS' breadcrumb entirely
+    if (misSel.disabled) {
+        sh('bc-all', false); 
+        sh('bc-s1', false);
+    } else {
+        sh('bc-s1',true);
+    }
+    sh('bc-mis',true);document.getElementById('bc-mis-name').textContent=name;
+    sh('bc-s2',false);sh('bc-bucket',false);sh('bc-s3',false);sh('bc-exec',false);
+    document.getElementById('bc-mis').classList.add('active');
+  }
+  if(level==='bucket'){
+    sh('bc-s2',true);sh('bc-bucket',true);document.getElementById('bc-bucket-name').textContent=name;
+    sh('bc-s3',false);sh('bc-exec',false);
+    document.getElementById('bc-bucket').classList.add('active');
+  }
+  if(level==='exec'){
+    sh('bc-s3',true);sh('bc-exec',true);document.getElementById('bc-exec-name').textContent=name;
+    document.getElementById('bc-exec').classList.add('active');
+  }
+}
+
+// ── FIX: Respect locked MIS when navigating breadcrumbs ──
+function navTo(level){
+  const misSel = document.getElementById('misFilter');
+  
+  if(level==='all'){ 
+    if(!misSel.disabled) {
+        S.mis=null; S.misName=null;
+        misSel.value='';
+    }
+    S.bucket=null; S.exec=null;
+    
+    if (misSel.disabled) {
+        document.getElementById('pageTitle').textContent = `MIS: ${misSel.value}`;
+        document.getElementById('levelBadge').textContent = `MIS: ${misSel.value}`;
+        setBreadcrumb('mis', misSel.value);
+    } else {
+        document.getElementById('pageTitle').textContent='MIS-wise Performance';
+        document.getElementById('levelBadge').textContent='All MIS';
+        setBreadcrumb('all'); 
+    }
+    
+    closePanel('exec'); applyFilter(); 
+  }
+  if(level==='mis'&&S.mis){ S.bucket=null;S.exec=null;setBreadcrumb('mis',S.misName || S.mis);closePanel('exec'); }
+  if(level==='bucket'&&S.bucket) { S.exec=null;setBreadcrumb('bucket',S.bucket);closePanel('loan'); }
+}
+
+// ==================== UTILS ====================
+function fmt(n){
+  if(n===null||n===undefined||n==='—') return '—';
+  if(typeof n!=='number') n=parseFloat(n)||0;
+  return n.toLocaleString('en-IN',{maximumFractionDigits:0});
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function errHTML(m){ return `<div class="empty-state"><div class="empty-icon">⚠️</div><div class="empty-title">Error</div><div class="empty-sub">${m}</div></div>`; }
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className=`toast show ${type}`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+function refreshCache(){
+  fetch('/api/cluster-dashboard/refresh').then(r=>r.json())
+    .then(()=>{ showToast('Cache cleared','info'); setTimeout(applyFilter,400); });
+}
+function downloadExcel(){
+  const p=new URLSearchParams(); addDP(p);
+  const ms=document.getElementById('misFilter').value;
+  const bk=document.getElementById('bucketFilter').value;
+  if(ms) p.set('mis',ms); if(bk) p.set('bucket',bk);
+  if(S.exec) p.set('executive',S.exec);
+  window.location.href='/download/mis-dashboard?'+p.toString();
+}
+
+// ── FIX: Initialize locked state on load ──
+document.addEventListener('DOMContentLoaded',()=>{ 
+  initCharts(); 
+  const misSel = document.getElementById('misFilter');
+  if (misSel.disabled) {
+      S.mis = misSel.value;
+      S.misName = misSel.value;
+      document.getElementById('pageTitle').textContent = `MIS: ${S.mis}`;
+      document.getElementById('levelBadge').textContent = `MIS: ${S.mis}`;
+      setBreadcrumb('mis', S.mis);
+  } else {
+      setBreadcrumb('all'); 
+  }
+});
+</script>
+</body>
+</html>

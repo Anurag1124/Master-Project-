@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ type_info['label'] }} - Enterprise Analytics</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1c2128 100%);
+            color: #e8edf5;
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e8edf5;
+        }
+
+        h1 .emoji {
+            margin-right: 10px;
+        }
+
+        .header-info {
+            text-align: right;
+            font-size: 0.95rem;
+            color: #8aa0bb;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.8);
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .summary-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .summary-card-label {
+            font-size: 0.85rem;
+            color: #8aa0bb;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .summary-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e8edf5;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #e8edf5;
+            margin-bottom: 15px;
+        }
+
+        /* Employees List */
+        .employees-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #e8edf5;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 8px;
+            color: #e8edf5;
+            font-family: 'DM Sans', sans-serif;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .search-box::placeholder {
+            color: #8aa0bb;
+        }
+
+        .employees-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+
+        .employee-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .employee-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #22d3ee);
+            transition: left 0.3s ease;
+        }
+
+        .employee-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .employee-card:hover::before {
+            left: 100%;
+        }
+
+        .employee-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #e8edf5;
+            margin-bottom: 8px;
+        }
+
+        .employee-id {
+            font-size: 0.85rem;
+            color: #8aa0bb;
+            margin-bottom: 15px;
+        }
+
+        .employee-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .view-btn {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #60a5fa;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .view-btn:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.8);
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #60a5fa;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .back-button:hover {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: rgba(59, 130, 246, 0.8);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #8aa0bb;
+        }
+
+        .empty-state-emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #8aa0bb;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .employees-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-top {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .header-info {
+                text-align: left;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ back_url }}" class="back-button">← Back to Enterprise Dashboard</a>
+
+        <header>
+            <div class="header-top">
+                <div>
+                    <h1>
+                        <span class="emoji">{{ type_info.get('label', employee_type)[0] }}</span>
+                        {{ type_info.get('label', employee_type) }}
+                    </h1>
+                </div>
+                <div class="header-info">
+                    <div>{{ current_date }}</div>
+                    <div style="color: #e8edf5; margin-top: 5px; font-weight: 600;">{{ employee_name }}</div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="window.location.href='/download/employee-analytics/{{ employee_type }}'">
+                    📥 Download Report
+                </button>
+                <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search employees...">
+            </div>
+        </header>
+
+        <!-- Summary -->
+        {% if summary %}
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-card-label">Total Employees</div>
+                <div class="summary-card-value">{{ summary.get('count', 0) }}</div>
+            </div>
+            {% if summary.get('total_disbursement') %}
+            <div class="summary-card">
+                <div class="summary-card-label">Total Disbursement</div>
+                <div class="summary-card-value">₹{{ "{:,.0f}".format(summary['total_disbursement']) }}</div>
+            </div>
+            {% endif %}
+            {% if summary.get('avg_score') %}
+            <div class="summary-card">
+                <div class="summary-card-label">Avg Performance</div>
+                <div class="summary-card-value">{{ "%.1f"|format(summary['avg_score']) }}</div>
+            </div>
+            {% endif %}
+            {% if summary.get('total_logins') %}
+            <div class="summary-card">
+                <div class="summary-card-label">Total Logins</div>
+                <div class="summary-card-value">{{ "{:,.0f}".format(summary['total_logins']) }}</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Charts -->
+        {% if charts %}
+        <div class="charts-grid">
+            {% if charts.top_performers %}
+            <div class="chart-container">
+                <div class="chart-title">Top Performers by Disbursement</div>
+                <div id="chart-performers" style="height: 400px;"></div>
+            </div>
+            {% endif %}
+
+            {% if charts.top_performers_score %}
+            <div class="chart-container">
+                <div class="chart-title">Top Performers by Score</div>
+                <div id="chart-scores" style="height: 400px;"></div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Employees List -->
+        <div class="employees-section">
+            <h2 class="section-title">👥 All Employees ({{ total_count }})</h2>
+
+            {% if employees %}
+            <div class="employees-grid" id="employeesList">
+                {% for emp in employees %}
+                <div class="employee-card" data-name="{{ emp.name | lower }}">
+                    <div class="employee-name">{{ emp.name }}</div>
+                    {% if emp.id %}
+                    <div class="employee-id">ID: {{ emp.id }}</div>
+                    {% endif %}
+                    <div class="employee-footer">
+                        <a href="/two-wheeler/employee/{{ employee_type }}/{{ emp.name }}" class="view-btn">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-emoji">👤</div>
+                <p>No employees found for this type</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <footer>
+            <p>📊 Employee Type Analysis | Two Wheeler Division | Last updated: {{ current_date }}</p>
+        </footer>
+    </div>
+
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.employee-card');
+            
+            cards.forEach(card => {
+                const name = card.dataset.name;
+                if (name.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Chart rendering
+        {% if charts.top_performers %}
+        var chartsData = {
+            'top_performers': {{ charts['top_performers'] | safe }},
+            {% if charts.top_performers_score %}'top_performers_score': {{ charts['top_performers_score'] | safe }}{% endif %}
+        };
+
+        if (chartsData['top_performers']) {
+            Plotly.newPlot('chart-performers', chartsData['top_performers'].data, chartsData['top_performers'].layout);
+        }
+        {% if charts.top_performers_score %}
+        if (chartsData['top_performers_score']) {
+            Plotly.newPlot('chart-scores', chartsData['top_performers_score'].data, chartsData['top_performers_score'].layout);
+        }
+        {% endif %}
+        {% endif %}
+
+        // Responsive
+        window.addEventListener('resize', function() {
+            Plotly.Plots.resize('chart-performers');
+            Plotly.Plots.resize('chart-scores');
+        });
+    </script>
+</body>
+</html>

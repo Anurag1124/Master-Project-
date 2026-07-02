@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+}
+
+body{
+    background:#0f1117;
+    color:#e8edf5;
+    min-height:100vh;
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    background:#161b27;
+    border-right:1px solid #1e2536;
+    position:fixed;
+    top:0;
+    left:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    z-index:100;
+}
+
+.sidebar-logo{
+    padding:24px;
+    border-bottom:1px solid #1e2536;
+}
+
+.sidebar-logo h1{
+    font-size:22px;
+    font-weight:700;
+    background:linear-gradient(135deg,#3b82f6,#60a5fa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.sidebar-logo p{
+    font-size:12px;
+    color:#64748b;
+}
+
+.nav-section{
+    color:#475569;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    padding:20px 15px 8px;
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:4px 10px;
+    padding:12px 14px;
+    color:#94a3b8;
+    text-decoration:none;
+    border-radius:10px;
+    transition:.3s;
+}
+
+.nav-item:hover,
+.nav-item.active{
+    background:rgba(59,130,246,.15);
+    color:#60a5fa;
+}
+
+/* Main */
+.main-wrapper{
+    margin-left:260px;
+}
+
+.topbar{
+    height:70px;
+    background:#161b27;
+    border-bottom:1px solid #1e2536;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:0 30px;
+    position:sticky;
+    top:0;
+    z-index:50;
+}
+
+.main{
+    padding:30px;
+}
+
+/* Glass Card */
+.glass-card{
+    background:rgba(22,27,39,.85);
+    border:1px solid #1e2536;
+    border-radius:16px;
+    padding:24px;
+    backdrop-filter:blur(10px);
+}
+
+.glass-card:hover{
+    border-color:rgba(59,130,246,.4);
+}
+
+/* Welcome */
+.welcome-card{
+    background:
+    linear-gradient(
+        135deg,
+        rgba(59,130,246,.15),
+        rgba(245,158,11,.08)
+    );
+    border:1px solid rgba(59,130,246,.3);
+    margin-bottom:25px;
+}
+
+/* Stats */
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:#161b27;
+    border:1px solid #1e2536;
+    border-radius:14px;
+    padding:20px;
+    text-align:center;
+}
+
+.stat-value{
+    font-size:30px;
+    font-weight:700;
+    background:linear-gradient(135deg,#3b82f6,#60a5fa);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.stat-label{
+    color:#64748b;
+    margin-top:5px;
+    font-size:13px;
+}
+
+/* Module Cards */
+.module-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:16px;
+}
+
+.module-card{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:18px;
+    border-radius:12px;
+    text-decoration:none;
+    color:#e2e8f0;
+    transition:.25s;
+    border:1px solid #1e2536;
+}
+
+.module-card:hover{
+    transform:translateY(-3px);
+}
+
+.module-icon{
+    width:50px;
+    height:50px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+}
+
+/* Colors */
+
+.blue{
+    background:rgba(59,130,246,.1);
+}
+.blue .module-icon{
+    background:rgba(59,130,246,.2);
+}
+.blue:hover{
+    border-color:#3b82f6;
+}
+
+.green{
+    background:rgba(34,197,94,.1);
+}
+.green .module-icon{
+    background:rgba(34,197,94,.2);
+}
+.green:hover{
+    border-color:#22c55e;
+}
+
+.orange{
+    background:rgba(249,115,22,.1);
+}
+.orange .module-icon{
+    background:rgba(249,115,22,.2);
+}
+.orange:hover{
+    border-color:#f97316;
+}
+
+.purple{
+    background:rgba(168,85,247,.1);
+}
+.purple .module-icon{
+    background:rgba(168,85,247,.2);
+}
+.purple:hover{
+    border-color:#a855f7;
+}
+
+.red{
+    background:rgba(239,68,68,.1);
+}
+.red .module-icon{
+    background:rgba(239,68,68,.2);
+}
+.red:hover{
+    border-color:#ef4444;
+}
+
+.yellow{
+    background:rgba(234,179,8,.1);
+}
+.yellow .module-icon{
+    background:rgba(234,179,8,.2);
+}
+.yellow:hover{
+    border-color:#eab308;
+}
+
+/* Mobile */
+.hamburger{
+    display:none;
+}
+
+@media(max-width:768px){
+
+    .sidebar{
+        transform:translateX(-100%);
+        transition:.3s;
+    }
+
+    .sidebar.open{
+        transform:translateX(0);
+    }
+
+    .main-wrapper{
+        margin-left:0;
+    }
+
+    .hamburger{
+        display:block;
+        cursor:pointer;
+        font-size:24px;
+    }
+
+    .topbar{
+        padding:0 15px;
+    }
+
+    .main{
+        padding:15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-logo">
+    <h1>⚡ Intelligence</h1>
+    <p>Analytics Dashboard</p>
+</div>
+
+<!-- User Info -->
+<div style="padding:16px 20px;border-bottom:1px solid #1e2536;">
+
+    <div style="display:flex;align-items:center;gap:10px;">
+
+        <div style="
+            width:42px;
+            height:42px;
+            border-radius:50%;
+            background:linear-gradient(135deg,#3b82f6,#60a5fa);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-weight:700;
+            color:white;
+            font-size:15px;">
+            {{ employee_name[0] | upper }}
+        </div>
+
+        <div>
+            <div style="
+                font-size:14px;
+                font-weight:600;
+                color:#e2e8f0;">
+                {{ employee_name }}
+            </div>
+
+            <div style="
+                font-size:12px;
+                color:#64748b;">
+                {{ designation }}
+            </div>
+        </div>
+
+    </div>
+
+    <div style="margin-top:10px;">
+        <span style="
+            display:inline-block;
+            padding:4px 10px;
+            border-radius:20px;
+            background:rgba(59,130,246,.15);
+            color:#60a5fa;
+            font-size:11px;
+            font-weight:600;">
+            {{ department }}
+        </span>
+    </div>
+
+</div>
+
+    <div class="nav-section">Modules</div>
+
+    <a href="/visit-report" class="nav-item active">
+        👥 Visit Report
+    </a>
+
+    <a href="/writeoff" class="nav-item">
+        📊 Writeoff Intelligence
+    </a>
+
+    <a href="/bucket/all" class="nav-item">
+        🗂️ All Buckets
+    </a>
+
+    <a href="/bucket/0" class="nav-item">
+        ✅ 0 Bucket
+    </a>
+
+    <a href="/bucket/0-30" class="nav-item">
+        📅 0-30 Bucket
+    </a>
+
+    <a href="/bucket/30-60" class="nav-item">
+        ⚠️ 30-60 Bucket
+    </a>
+
+    <a href="/bucket/60-90" class="nav-item">
+        🔔 60-90 Bucket
+    </a>
+
+    <a href="/bucket/90-365" class="nav-item">
+        🚨 90-365 Bucket
+    </a>
+    <a href="mis-dashboard" class="nav-item">
+        🚨 90-365 Bucket
+    </a>
+
+    <div style="margin-top:auto;padding:15px;border-top:1px solid #1e2536;">
+        <a href="/logout" class="nav-item" style="color:#ef4444;">
+            🚪 Logout
+        </a>
+    </div>
+
+</aside>
+
+<div class="main-wrapper">
+
+    <!-- Topbar -->
+    <div class="topbar">
+
+        <div style="display:flex;align-items:center;gap:15px;">
+            <div class="hamburger" onclick="toggleSidebar()">☰</div>
+
+            <div>
+                <h2 style="font-weight:600;">Home Dashboard</h2>
+                <p style="font-size:12px;color:#64748b;">
+                    Intelligence Reporting System
+                </p>
+            </div>
+        </div>
+
+        <div id="clock" style="font-size:13px;color:#94a3b8;"></div>
+
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+        <!-- Welcome -->
+        <div class="glass-card welcome-card">
+
+    <div style="
+        display:flex;
+        align-items:center;
+        gap:15px;
+        flex-wrap:wrap;">
+
+        <div style="
+            width:60px;
+            height:60px;
+            border-radius:50%;
+            background:linear-gradient(135deg,#3b82f6,#60a5fa);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size:22px;
+            font-weight:700;
+            color:white;">
+            {{ employee_name[0] | upper }}
+        </div>
+
+        <div>
+            <h1 style="
+                font-size:28px;
+                font-weight:700;">
+                Welcome, {{ employee_name }} 👋
+            </h1>
+
+            <p style="
+                color:#94a3b8;
+                margin-top:5px;">
+                {{ designation }} • {{ department }}
+            </p>
+
+            <p style="
+                color:#64748b;
+                margin-top:4px;
+                font-size:13px;">
+                Employee Code : {{ employee_code }}
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-value">8</div>
+                <div class="stat-label">Modules</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Buckets</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-value">2</div>
+                <div class="stat-label">Reports</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-value">1</div>
+                <div class="stat-label">Dashboard</div>
+            </div>
+
+        </div>
+
+        <!-- Modules -->
+        <div class="glass-card">
+
+            <h2 style="margin-bottom:20px;font-size:20px;">
+                📊 Dashboard Modules
+            </h2>
+
+            <div class="module-grid">
+
+                <a href="/visit-report" class="module-card blue">
+                    <div class="module-icon">👥</div>
+                    <div>
+                        <h3>Visit Report</h3>
+                        <p style="font-size:13px;color:#94a3b8;">
+                            Visit tracking and analytics
+                        </p>
+                    </div>
+                </a>
+
+                <a href="/writeoff" class="module-card green">
+                    <div class="module-icon">📊</div>
+                    <div>
+                        <h3>Writeoff Intelligence</h3>
+                        <p style="font-size:13px;color:#94a3b8;">
+                            Writeoff analytics dashboard
+                        </p>
+                    </div>
+                </a>
+
+                <a href="/bucket/all" class="module-card yellow">
+                    <div class="module-icon">🗂️</div>
+                    <div>
+                        <h3>All Buckets</h3>
+                        <p style="font-size:13px;color:#94a3b8;">
+                            Combined bucket dashboard
+                        </p>
+                    </div>
+                </a>
+
+                <a href="/bucket/0" class="module-card green">
+                    <div class="module-icon">✅</div>
+                    <div>
+                        <h3>0 Bucket</h3>
+                    </div>
+                </a>
+
+                <a href="/bucket/0-30" class="module-card orange">
+                    <div class="module-icon">📅</div>
+                    <div>
+                        <h3>0-30 Bucket</h3>
+                    </div>
+                </a>
+
+                <a href="/bucket/30-60" class="module-card red">
+                    <div class="module-icon">⚠️</div>
+                    <div>
+                        <h3>30-60 Bucket</h3>
+                    </div>
+                </a>
+
+                <a href="/bucket/60-90" class="module-card purple">
+                    <div class="module-icon">🔔</div>
+                    <div>
+                        <h3>60-90 Bucket</h3>
+                    </div>
+                </a>
+
+                <a href="/bucket/90-365" class="module-card red">
+                    <div class="module-icon">🚨</div>
+                    <div>
+                        <h3>90-365 Bucket</h3>
+                    </div>
+                </a>
+                <a href="mis-dashboard" class="module-card red">
+                    <div class="module-icon">🚨</div>
+                    <div>
+                        <h3>Collection MIS Dashboard</h3>
+                    </div>
+                </a>
+
+                
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").innerHTML =
+        now.toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+}
+
+updateClock();
+setInterval(updateClock,1000);
+
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("open");
+}
+</script>
+
+</body>
+</html>

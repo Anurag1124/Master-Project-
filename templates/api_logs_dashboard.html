@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Logs Dashboard</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#e8edf5;font-family:'DM Sans',system-ui,sans-serif;
+  min-height:100vh;overflow-x:hidden}
+
+/* TOPBAR */
+.topbar{background:#161b22;border-bottom:1px solid #30363d;padding:0 24px;
+  height:60px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.logo{font-size:1.1rem;font-weight:700;color:#3b82f6}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#8b949e}
+.breadcrumb a{color:#8b949e;text-decoration:none}
+.breadcrumb a:hover{color:#3b82f6}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.emp-badge{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+  border-radius:20px;padding:4px 14px;font-size:.8rem;color:#3b82f6}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;
+  border-radius:8px;font-size:.83rem;font-weight:500;cursor:pointer;
+  border:none;text-decoration:none;transition:all .18s}
+.btn-ghost{background:transparent;color:#8b949e;border:1px solid #30363d}
+.btn-ghost:hover{background:#1c2333;color:#e8edf5}
+.btn-primary{background:#3b82f6;color:#fff}
+.btn-primary:hover{background:#2563eb}
+.btn-success{background:#22c55e;color:#fff}
+.btn-success:hover{background:#16a34a}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+
+/* PAGE */
+.page{padding:24px;max-width:1600px;margin:0 auto}
+.page-title{font-size:1.5rem;font-weight:700;margin-bottom:4px}
+.page-sub{color:#8b949e;font-size:.85rem;margin-bottom:24px}
+
+/* WARNING BANNER */
+.warn-banner{
+  background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(239,68,68,.05));
+  border:1px solid rgba(245,158,11,.3);border-radius:12px;
+  padding:16px 20px;margin-bottom:24px;
+  display:flex;align-items:center;gap:14px;font-size:.85rem;
+}
+.warn-banner strong{color:#fbbf24}
+
+/* FILTER BAR */
+.filter-bar{background:#1c2333;border:1px solid #30363d;border-radius:12px;
+  padding:14px 20px;margin-bottom:24px;display:flex;align-items:center;
+  gap:14px;flex-wrap:wrap}
+.filter-bar label{font-size:.82rem;color:#8b949e}
+.filter-bar input[type="date"]{background:#161b22;border:1px solid #30363d;
+  color:#e8edf5;border-radius:8px;padding:6px 12px;font-size:.82rem}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;margin-bottom:24px}
+.kpi-card{background:#1c2333;border:1px solid #30363d;border-radius:12px;
+  padding:20px 22px;position:relative;overflow:hidden;
+  transition:transform .2s,border-color .2s}
+.kpi-card:hover{transform:translateY(-3px);border-color:#3b82f6}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;
+  height:3px;background:#3b82f6}
+.kpi-card.green::before{background:#22c55e}
+.kpi-card.red::before{background:#ef4444}
+.kpi-card.yellow::before{background:#f59e0b}
+.kpi-card.purple::before{background:#8b5cf6}
+.kpi-card.cyan::before{background:#06b6d4}
+.kpi-icon{font-size:1.6rem;margin-bottom:8px}
+.kpi-value{font-size:2rem;font-weight:700;line-height:1;margin-bottom:4px}
+.kpi-label{font-size:.78rem;color:#8b949e;font-weight:500;
+  text-transform:uppercase;letter-spacing:.04em}
+.kpi-sub{font-size:.75rem;color:#8b949e;margin-top:4px}
+
+/* CHARTS */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));
+  gap:20px;margin-bottom:24px}
+.chart-card{background:#1c2333;border:1px solid #30363d;border-radius:12px;padding:20px}
+.chart-title{font-size:.88rem;font-weight:600;margin-bottom:14px}
+.chart-body{height:260px}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px}
+.section-title{font-size:1rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.section-title .dot{width:8px;height:8px;border-radius:50%;background:#3b82f6}
+
+/* TABLE */
+.table-card{background:#1c2333;border:1px solid #30363d;border-radius:12px;
+  overflow:hidden;margin-bottom:24px}
+.table-card-header{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid #30363d}
+.table-card-title{font-size:.93rem;font-weight:600}
+.table-search{background:#161b22;border:1px solid #30363d;color:#e8edf5;
+  border-radius:8px;padding:6px 12px;font-size:.82rem;width:220px}
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{background:#161b22;color:#8b949e;font-size:.75rem;
+  font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+  padding:11px 16px;text-align:left;border-bottom:1px solid #30363d;white-space:nowrap}
+.data-table td{padding:12px 16px;font-size:.83rem;
+  border-bottom:1px solid rgba(48,54,61,.5);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.data-table tr.clickable-row{cursor:pointer}
+.data-table tr.clickable-row:hover td{background:rgba(59,130,246,.06);color:#3b82f6}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:12px;font-size:.73rem;font-weight:600}
+.badge-success{background:rgba(34,197,94,.15);color:#22c55e}
+.badge-danger{background:rgba(239,68,68,.15);color:#ef4444}
+.badge-info{background:rgba(59,130,246,.15);color:#3b82f6}
+.badge-warn{background:rgba(245,158,11,.15);color:#f59e0b}
+
+/* PROGRESS */
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar{flex:1;height:6px;background:#161b22;border-radius:3px;overflow:hidden;min-width:80px}
+.progress-fill{height:100%;border-radius:3px;transition:width .4s}
+.progress-fill.green{background:#22c55e}
+.progress-fill.red{background:#ef4444}
+.progress-fill.yellow{background:#f59e0b}
+.progress-pct{font-size:.75rem;color:#8b949e;min-width:36px;text-align:right}
+
+/* LINK BUTTON */
+.link-btn{display:inline-flex;align-items:center;gap:4px;color:#3b82f6;
+  font-size:.8rem;font-weight:500;text-decoration:none;padding:3px 8px;
+  border-radius:6px;border:1px solid rgba(59,130,246,.25)}
+.link-btn:hover{background:rgba(59,130,246,.12)}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:#8b949e}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+
+@media(max-width:768px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .charts-grid{grid-template-columns:1fr}
+  .page{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">⚡ Intelligence Dashboard</div>
+    <div class="breadcrumb">
+      <a href="/admin">🏠 Admin</a>
+      <span>›</span>
+      <span>API Logs</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="emp-badge">👤 {{ employee_name }}</div>
+    <a href="/admin" class="btn btn-ghost btn-sm">← Back</a>
+    <a href="/logout" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="page-title">🔌 API Logs Activity Analysis</div>
+  <div class="page-sub">
+    Real-time monitoring of vendor API calls — {{ current_date }}
+    &nbsp;·&nbsp;<strong style="color:#3b82f6">{{ total_rows }}</strong> records loaded
+  </div>
+
+  {% if not detected.created_at %}
+  <div class="warn-banner">
+    <span style="font-size:1.5rem">ℹ️</span>
+    <span>
+      <strong>No date column found in CSV.</strong>
+      Date filtering is unavailable. Showing all <strong>{{ total_rows }}</strong> records.
+      To enable date filtering, add a timestamp column to your Metabase query.
+    </span>
+  </div>
+  {% endif %}
+
+  {% if detected.created_at %}
+  <div class="filter-bar">
+    <span style="font-size:.85rem;font-weight:600">📅 Date Filter:</span>
+    <label>From</label>
+    <input type="date" id="dateFrom" value="{{ date_from }}" max="{{ today }}">
+    <span>→</span>
+    <label>To</label>
+    <input type="date" id="dateTo" value="{{ date_to }}" max="{{ today }}">
+    <button class="btn btn-primary btn-sm" onclick="applyFilter()">Apply</button>
+    <button class="btn btn-ghost btn-sm" onclick="applyFilter(true)">Show All</button>
+    <a href="/download/api-logs?date_from={{ date_from }}&date_to={{ date_to }}&show_all={{ '1' if show_all else '0' }}"
+       class="btn btn-success btn-sm" style="margin-left:auto">⬇ Export Excel</a>
+  </div>
+  {% else %}
+  <div class="filter-bar">
+    <a href="/download/api-logs?show_all=1"
+       class="btn btn-success btn-sm" style="margin-left:auto">⬇ Export Excel</a>
+  </div>
+  {% endif %}
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card">
+      <div class="kpi-icon">📡</div>
+      <div class="kpi-value">{{ summary.total_hits }}</div>
+      <div class="kpi-label">Total API Hits</div>
+      <div class="kpi-sub">All API requests</div>
+    </div>
+
+    <div class="kpi-card green">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-value" style="color:#22c55e">{{ summary.success_count }}</div>
+      <div class="kpi-label">Successful</div>
+      <div class="kpi-sub">{{ summary.success_rate }}% success rate</div>
+    </div>
+
+    <div class="kpi-card red">
+      <div class="kpi-icon">❌</div>
+      <div class="kpi-value" style="color:#ef4444">{{ summary.failed_count }}</div>
+      <div class="kpi-label">Failed</div>
+      <div class="kpi-sub">Errors and failures</div>
+    </div>
+
+    <div class="kpi-card purple">
+      <div class="kpi-icon">🏢</div>
+      <div class="kpi-value" style="color:#8b5cf6">{{ summary.total_vendors }}</div>
+      <div class="kpi-label">Total Vendors</div>
+      <div class="kpi-sub">Active vendor partners</div>
+    </div>
+
+    <div class="kpi-card cyan">
+      <div class="kpi-icon">🔧</div>
+      <div class="kpi-value" style="color:#06b6d4">{{ summary.total_apis }}</div>
+      <div class="kpi-label">APIs Running</div>
+      <div class="kpi-sub">Unique API endpoints</div>
+    </div>
+
+    {% if summary.avg_response_time and summary.avg_response_time > 0 %}
+    <div class="kpi-card yellow">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-value" style="color:#f59e0b">{{ summary.avg_response_time }}</div>
+      <div class="kpi-label">Avg Response (ms)</div>
+      <div class="kpi-sub">Average API latency</div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- CHARTS -->
+  {% if charts.status_donut or charts.vendor_pie or charts.vendor_bar %}
+  <div class="charts-grid">
+
+    {% if charts.status_donut %}
+    <div class="chart-card">
+      <div class="chart-title">🍩 Overall API Status</div>
+      <div class="chart-body" id="chartStatusDonut"></div>
+    </div>
+    {% endif %}
+
+    {% if charts.vendor_pie %}
+    <div class="chart-card">
+      <div class="chart-title">🏢 Hits by Vendor</div>
+      <div class="chart-body" id="chartVendorPie"></div>
+    </div>
+    {% endif %}
+
+    {% if charts.vendor_bar %}
+    <div class="chart-card" style="grid-column:span 2">
+      <div class="chart-title">📊 Success vs Failed by Vendor</div>
+      <div class="chart-body" id="chartVendorBar"></div>
+    </div>
+    {% endif %}
+
+  </div>
+  {% endif %}
+
+  <!-- VENDOR TABLE -->
+  <div class="section-header">
+    <div class="section-title">
+      <div class="dot"></div>
+      🏢 Vendor Breakdown
+      <span style="color:#8b949e;font-size:.8rem;font-weight:400">
+        — click a row to drill into vendor APIs
+      </span>
+    </div>
+    <input class="table-search" type="text" id="vendorSearch"
+           placeholder="🔍 Search vendor..." onkeyup="filterVendorTable()">
+  </div>
+
+  <div class="table-card">
+    <div class="table-card-header">
+      <div class="table-card-title">
+        🏢 All Vendors
+        <span style="color:#8b949e;font-size:.8rem;font-weight:400">
+          ({{ vendor_stats|length }} vendors)
+        </span>
+      </div>
+    </div>
+
+    {% if vendor_stats %}
+    <div style="overflow-x:auto">
+      <table class="data-table" id="vendorTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vendor</th>
+            <th>Total Hits</th>
+            <th>Success</th>
+            <th>Failed</th>
+            <th>Success Rate</th>
+            <th>APIs</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vendor_stats %}
+          <tr class="clickable-row" onclick="goToVendor('{{ v.vendor }}')">
+            <td style="color:#8b949e">{{ loop.index }}</td>
+            <td><strong>{{ v.vendor }}</strong></td>
+            <td><strong>{{ v.total_hits }}</strong></td>
+            <td style="color:#22c55e"><strong>{{ v.success_count }}</strong></td>
+            <td style="color:#ef4444"><strong>{{ v.failed_count }}</strong></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-bar">
+                  {% if v.success_rate >= 80 %}
+                    <div class="progress-fill green" style="width:{{ v.success_rate }}%"></div>
+                  {% elif v.success_rate >= 50 %}
+                    <div class="progress-fill yellow" style="width:{{ v.success_rate }}%"></div>
+                  {% else %}
+                    <div class="progress-fill red" style="width:{{ v.success_rate }}%"></div>
+                  {% endif %}
+                </div>
+                <span class="progress-pct">{{ v.success_rate }}%</span>
+              </div>
+            </td>
+            <td><span class="badge badge-info">{{ v.api_count }} APIs</span></td>
+            <td onclick="event.stopPropagation()">
+              <a href="/api-logs/vendor/{{ v.vendor }}" class="link-btn">View →</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <div class="empty-icon">🔌</div>
+      <div>No vendor data available.</div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+// Plotly charts
+const pc = {responsive:true, displayModeBar:false};
+
+{% if charts.status_donut %}
+try {
+  const d = {{ charts.status_donut|safe }};
+  Plotly.newPlot('chartStatusDonut', d.data, d.layout, pc);
+} catch(e) { console.error('status_donut:', e); }
+{% endif %}
+
+{% if charts.vendor_pie %}
+try {
+  const d = {{ charts.vendor_pie|safe }};
+  Plotly.newPlot('chartVendorPie', d.data, d.layout, pc);
+} catch(e) { console.error('vendor_pie:', e); }
+{% endif %}
+
+{% if charts.vendor_bar %}
+try {
+  const d = {{ charts.vendor_bar|safe }};
+  Plotly.newPlot('chartVendorBar', d.data, d.layout, pc);
+} catch(e) { console.error('vendor_bar:', e); }
+{% endif %}
+
+function applyFilter(showAll) {
+  const dfEl = document.getElementById('dateFrom');
+  const dtEl = document.getElementById('dateTo');
+  let url = '/api-logs?';
+  if (showAll) {
+    url += 'show_all=1';
+  } else if (dfEl && dtEl) {
+    url += 'date_from=' + dfEl.value + '&date_to=' + dtEl.value;
+  }
+  window.location.href = url;
+}
+
+function goToVendor(vendor) {
+  window.location.href = '/api-logs/vendor/' + encodeURIComponent(vendor);
+}
+
+function filterVendorTable() {
+  const q = document.getElementById('vendorSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('#vendorTable tbody tr');
+  rows.forEach(function(r) {
+    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

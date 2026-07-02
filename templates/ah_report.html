@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{{ module_name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f1419;--bg-alt:#1a202c;--surface:#1e2537;--surface-light:#252d40;
+  --glass:rgba(255,255,255,0.05);--glass-hover:rgba(255,255,255,0.08);
+  --border:rgba(255,255,255,0.08);--border-light:rgba(255,255,255,0.12);
+  --text:#e8f0ff;--text-secondary:#a0b0cc;--text-muted:#6f7f99;
+  
+  --blue:#4f9eff;--blue-dark:#2d5a9f;--blue-light:#6bb3ff;
+  --blue-g:linear-gradient(135deg,#4f9eff 0%,#2d5a9f 100%);
+  
+  --green:#10c981;--green-dark:#047857;--green-light:#34d399;
+  --green-g:linear-gradient(135deg,#10c981 0%,#047857 100%);
+  
+  --orange:#ff8f5e;--orange-dark:#d97706;--orange-light:#fbbf24;
+  --orange-g:linear-gradient(135deg,#ff8f5e 0%,#d97706 100%);
+  
+  --red:#ef4444;--red-dark:#dc2626;--red-light:#f87171;
+  --red-g:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);
+  
+  --purple:#c084fc;--purple-dark:#7c3aed;--purple-light:#d8b4fe;
+  --purple-g:linear-gradient(135deg,#c084fc 0%,#7c3aed 100%);
+  
+  --teal:#14b8a6;--teal-dark:#0d9488;--teal-light:#2dd4bf;
+  --teal-g:linear-gradient(135deg,#14b8a6 0%,#0d9488 100%);
+  
+  --yellow:#fbbf24;
+  
+  --radius:16px;
+  --shadow-sm:0 2px 8px rgba(0,0,0,0.2);
+  --shadow-md:0 8px 24px rgba(0,0,0,0.25);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.3);
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,var(--bg) 0%,var(--bg-alt) 100%);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  letter-spacing:0.3px;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    radial-gradient(circle 800px at 20% 50%,rgba(79,158,255,0.1) 0%,transparent 100%),
+    radial-gradient(circle 600px at 80% 80%,rgba(16,201,129,0.08) 0%,transparent 100%),
+    radial-gradient(circle 600px at 10% 10%,rgba(192,132,252,0.05) 0%,transparent 100%);
+}
+
+/* ════════════════════════ TOPBAR ════════════════════════ */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:200;
+  background:rgba(30,37,55,0.7);
+  backdrop-filter:blur(30px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:72px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font-family:'Poppins',sans-serif;
+  font-size:20px;
+  font-weight:700;
+  background:var(--blue-g);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing:-0.5px;
+}
+
+.brand-icon{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  background:var(--blue-g);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  box-shadow:0 4px 16px rgba(79,158,255,0.3);
+}
+
+.btn-export{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--green-g);
+  color:#fff;
+  border:none;
+  padding:12px 24px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  box-shadow:0 6px 20px rgba(16,201,129,0.35);
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  text-decoration:none;
+}
+.btn-export:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 28px rgba(16,201,129,0.45);
+}
+
+.dashboard-link{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--orange-g);
+  color:#fff;
+  border:none;
+  padding:12px 24px;
+  border-radius:10px;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  box-shadow:0 6px 20px rgba(235, 130, 45, 0.45);
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  text-decoration:none;
+}
+.dashboard-link:hover{
+  transform:translateY(-3px);
+  box-shadow:0 8px 28px rgba(235, 130, 45, 0.45);
+}
+
+/* ════════════════════════ MAIN CONTENT ════════════════════════ */
+.main{
+  position:relative;
+  z-index:1;
+  padding:40px 32px;
+  max-width:1920px;
+  margin:0 auto;
+}
+
+.page-header{
+  margin-bottom:36px;
+}
+
+.page-title{
+  font-family:'Poppins',sans-serif;
+  font-size:32px;
+  font-weight:800;
+  margin-bottom:8px;
+  letter-spacing:-0.8px;
+  background:linear-gradient(135deg,var(--blue-light) 0%,var(--teal-light) 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.page-sub{
+  color:var(--text-secondary);
+  font-size:15px;
+  font-weight:400;
+  letter-spacing:0.2px;
+}
+
+/* ════════════════════════ FILTER PANEL ════════════════════════ */
+.filter-panel{
+  background:rgba(30,37,55,0.4);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  margin-bottom:32px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  box-shadow:var(--shadow-sm);
+}
+
+.filter-presets{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--border);
+}
+
+.preset-btn{
+  padding:10px 18px;
+  background:rgba(255,255,255,0.04);
+  color:var(--text-secondary);
+  border:1px solid var(--border-light);
+  border-radius:8px;
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.25s;
+  white-space:nowrap;
+  letter-spacing:0.3px;
+}
+.preset-btn:hover{
+  background:var(--glass-hover);
+  color:var(--blue-light);
+  border-color:var(--blue);
+  transform:translateY(-2px);
+}
+.preset-btn.active{
+  background:var(--blue-g);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 6px 20px rgba(79,158,255,0.4);
+}
+
+.filter-row{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  flex-wrap:wrap;
+}
+
+.filter-group{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:1;
+  min-width:240px;
+}
+
+.filter-label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+  white-space:nowrap;
+}
+
+.filter-input{
+  padding:11px 16px;
+  border:1px solid var(--border-light);
+  border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  transition:all 0.25s;
+  flex:1;
+}
+.filter-input:focus{
+  outline:none;
+  border-color:var(--blue);
+  background:rgba(79,158,255,0.05);
+  box-shadow:0 0 0 4px rgba(79,158,255,0.1);
+}
+
+.filter-actions{
+  display:flex;
+  gap:12px;
+}
+
+.btn-filter{
+  padding:11px 22px;
+  background:var(--blue-g);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all 0.3s;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  letter-spacing:0.3px;
+  box-shadow:0 6px 20px rgba(79,158,255,0.3);
+}
+.btn-filter:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 28px rgba(79,158,255,0.4);
+}
+.btn-filter:disabled{
+  opacity:0.6;
+  transform:none;
+}
+
+.btn-reset{
+  padding:11px 22px;
+  background:rgba(255,255,255,0.04);
+  color:var(--text-secondary);
+  border:1px solid var(--border-light);
+  border-radius:8px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:all 0.25s;
+  letter-spacing:0.3px;
+}
+.btn-reset:hover{
+  background:var(--glass-hover);
+  color:var(--text);
+  border-color:var(--border);
+}
+
+.filter-info{
+  color:var(--text-secondary);
+  font-size:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-left:auto;
+  font-weight:500;
+}
+
+.badge-filter{
+  display:inline-block;
+  padding:6px 14px;
+  background:rgba(79,158,255,0.15);
+  border:1px solid rgba(79,158,255,0.35);
+  border-radius:8px;
+  color:var(--blue-light);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+
+.spinner{
+  display:inline-block;
+  width:14px;
+  height:14px;
+  border:2px solid rgba(255,255,255,0.2);
+  border-top-color:var(--blue-light);
+  border-radius:50%;
+  animation:spin 0.6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+
+/* ═══════════════════════════════════════════════════════════
+   TOPBAR — Modern Glass Navbar
+   ═══════════════════════════════════════════════════════════ */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: linear-gradient(135deg,
+              rgba(15, 23, 42, 0.95) 0%,
+              rgba(30, 41, 59, 0.95) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  margin-bottom: 24px;
+}
+
+/* ── LEFT & RIGHT GROUPS ──────────────────────────────── */
+.nav-left,
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── BACK BUTTON ──────────────────────────────────────── */
+.btn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+.btn-back:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  transform: translateX(-2px);
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+}
+.btn-back:active {
+  transform: translateX(-1px) scale(0.95);
+}
+
+/* ── BRAND ────────────────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+  flex-shrink: 0;
+}
+.brand-text {
+  font-size: 1.05rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #38bdf8 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+/* ── NAV BUTTONS (generic) ────────────────────────────── */
+.btn-nav,
+.btn-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.2px;
+}
+
+/* ── CLUSTER DASHBOARD LINK ───────────────────────────── */
+.btn-nav {
+  background: rgba(167, 139, 250, 0.1);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.25);
+}
+.btn-nav:hover {
+  background: rgba(167, 139, 250, 0.2);
+  border-color: #a78bfa;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(167, 139, 250, 0.3);
+}
+
+/* ── EXPORT EXCEL ─────────────────────────────────────── */
+.btn-export {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+.btn-export:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+}
+.btn-export:active {
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .topbar {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand-text {
+    font-size: 0.95rem;
+  }
+  .btn-nav span,
+  .btn-export span {
+    display: none;            /* Show only icons on mobile */
+  }
+  .btn-nav,
+  .btn-export {
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-left,
+  .nav-right {
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+  }
+}
+
+/* ════════════════════════ KPI STRIP ════════════════════════ */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:18px;
+  margin-bottom:32px;
+}
+
+.kpi-card{
+  background:linear-gradient(135deg,rgba(255,255,255,0.04) 0%,rgba(255,255,255,0.01) 100%);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  backdrop-filter:blur(10px);
+  box-shadow:var(--shadow-sm);
+}
+
+.kpi-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:var(--blue-g);
+}
+
+.kpi-card.k-green::before{background:var(--green-g)}
+.kpi-card.k-orange::before{background:var(--orange-g)}
+.kpi-card.k-red::before{background:var(--red-g)}
+.kpi-card.k-purple::before{background:var(--purple-g)}
+.kpi-card.k-teal::before{background:var(--teal-g)}
+.kpi-card.k-yellow::before{background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 100%)}
+
+.kpi-card:hover{
+  transform:translateY(-6px);
+  border-color:var(--border-light);
+  box-shadow:0 12px 40px rgba(0,0,0,0.3);
+  background:linear-gradient(135deg,rgba(255,255,255,0.06) 0%,rgba(255,255,255,0.02) 100%);
+}
+
+.kpi-card::after{
+  content:'';
+  position:absolute;
+  bottom:-50%;
+  right:-50%;
+  width:200px;
+  height:200px;
+  background:radial-gradient(circle,rgba(79,158,255,0.1) 0%,transparent 70%);
+  border-radius:50%;
+  pointer-events:none;
+}
+
+.kpi-card.k-green::after{background:radial-gradient(circle,rgba(16,201,129,0.1) 0%,transparent 70%)}
+.kpi-card.k-orange::after{background:radial-gradient(circle,rgba(255,143,94,0.1) 0%,transparent 70%)}
+.kpi-card.k-red::after{background:radial-gradient(circle,rgba(239,68,68,0.1) 0%,transparent 70%)}
+
+.kpi-label{
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:0.4px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:10px;
+}
+
+.kpi-val{
+  font-family:'Poppins',sans-serif;
+  font-size:28px;
+  font-weight:800;
+  letter-spacing:-0.8px;
+  color:var(--blue-light);
+  margin-bottom:10px;
+}
+
+.kpi-card.k-green .kpi-val{color:var(--green-light)}
+.kpi-card.k-orange .kpi-val{color:var(--orange-light)}
+.kpi-card.k-red .kpi-val{color:var(--red-light)}
+.kpi-card.k-purple .kpi-val{color:var(--purple-light)}
+.kpi-card.k-teal .kpi-val{color:var(--teal-light)}
+.kpi-card.k-yellow .kpi-val{color:var(--yellow)}
+
+.kpi-change{
+  font-size:11px;
+  color:var(--text-secondary);
+  font-weight:500;
+}
+
+/* ════════════════════════ CHARTS SECTION ════════════════════════ */
+.charts-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(400px,1fr));
+  gap:18px;
+  margin-bottom:32px;
+}
+
+.chart-card{
+  background:rgba(30,37,55,0.4);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow-sm);
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+
+.chart-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+}
+
+.chart-card:hover{
+  border-color:var(--border-light);
+  box-shadow:0 8px 32px rgba(0,0,0,0.2);
+}
+
+.chart-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+
+.chart-title{
+  font-family:'Poppins',sans-serif;
+  font-size:16px;
+  font-weight:700;
+  color:var(--text);
+  letter-spacing:-0.3px;
+}
+
+.chart-badge{
+  font-size:11px;
+  color:var(--text-secondary);
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  padding:4px 10px;
+  border-radius:6px;
+}
+
+.chart-container{
+  position:relative;
+  height:300px;
+  width:100%;
+}
+
+/* ════════════════════════ DATA TABLES ════════════════════════ */
+.section{
+  background:rgba(30,37,55,0.4);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:32px;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+
+.section::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);
+}
+
+.section-header{
+  padding:20px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+.section-title{
+  font-family:'Poppins',sans-serif;
+  font-size:16px;
+  font-weight:700;
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  letter-spacing:-0.3px;
+}
+
+.section-badge{
+  font-size:12px;
+  color:var(--text-secondary);
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  padding:6px 12px;
+  border-radius:8px;
+  font-weight:600;
+}
+
+.tab-bar{
+  display:flex;
+  gap:4px;
+  padding:16px 24px 0;
+  border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+
+.tab-btn{
+  padding:12px 20px;
+  background:transparent;
+  border:none;
+  color:var(--text-secondary);
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.25s;
+  white-space:nowrap;
+  letter-spacing:0.2px;
+}
+.tab-btn:hover{
+  color:var(--blue-light);
+}
+.tab-btn.active{
+  color:var(--blue-light);
+  border-bottom-color:var(--blue);
+}
+
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+.tbl-wrap{
+  overflow-x:auto;
+  max-height:600px;
+}
+
+table.data-tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+  min-width:1400px;
+}
+
+.data-tbl thead{background:rgba(255,255,255,0.02)}
+
+.data-tbl thead th{
+  padding:14px 16px;
+  text-align:right;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.4px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+  position:sticky;
+  top:0;
+  background:rgba(30,37,55,0.6);
+  z-index:3;
+}
+
+.data-tbl thead th:first-child{
+  text-align:left;
+  position:sticky;
+  left:0;
+  z-index:4;
+}
+
+.data-tbl tbody td{
+  padding:12px 16px;
+  text-align:right;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+.data-tbl tbody td:first-child{
+  text-align:left;
+  font-weight:600;
+  position:sticky;
+  left:0;
+  background:rgba(30,37,55,0.4);
+  border-right:1px solid var(--border);
+  z-index:1;
+}
+
+.data-tbl tbody tr:hover td{background:rgba(79,158,255,0.04)}
+.data-tbl tbody tr:hover td:first-child{background:rgba(79,158,255,0.06)}
+
+.data-tbl tfoot{background:rgba(79,158,255,0.08);border-top:2px solid var(--blue)}
+
+.data-tbl tfoot td{
+  padding:14px 16px;
+  font-weight:700;
+  color:var(--blue-light);
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  font-size:13px;
+}
+
+.data-tbl tfoot td:first-child{
+  text-align:left;
+  position:sticky;
+  left:0;
+  background:rgba(79,158,255,0.06);
+}
+
+.bucket-tag{
+  display:inline-block;
+  padding:5px 12px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:700;
+  background:rgba(255,143,94,0.15);
+  color:var(--orange-light);
+  border:1px solid rgba(255,143,94,0.3);
+  letter-spacing:0.2px;
+}
+
+.metric-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:14px;
+  padding:24px;
+}
+
+.metric-cell{
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:16px;
+  transition:all 0.25s;
+  position:relative;
+  overflow:hidden;
+}
+
+.metric-cell::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(79,158,255,0.05) 0%,transparent 100%);
+  opacity:0;
+  transition:opacity 0.25s;
+  pointer-events:none;
+}
+
+.metric-cell:hover{
+  border-color:var(--blue);
+  transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(79,158,255,0.15);
+}
+
+.metric-cell:hover::before{opacity:1}
+
+.metric-cell-label{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.3px;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:10px;
+  line-height:1.4;
+  min-height:30px;
+}
+
+.metric-cell-val{
+  font-family:'Poppins',sans-serif;
+  font-size:22px;
+  font-weight:800;
+  color:var(--blue-light);
+  letter-spacing:-0.5px;
+}
+
+.metric-cell.hl-green .metric-cell-val{color:var(--green-light)}
+.metric-cell.hl-red .metric-cell-val{color:var(--red-light)}
+.metric-cell.hl-blue .metric-cell-val{color:var(--blue-light)}
+
+.acm-search{
+  padding:10px 16px 10px 40px;
+  border:1px solid var(--border-light);
+  border-radius:8px;
+  background:rgba(255,255,255,0.03);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  width:280px;
+  transition:all 0.25s;
+}
+.acm-search:focus{
+  outline:none;
+  border-color:var(--blue);
+  background:rgba(79,158,255,0.05);
+  box-shadow:0 0 0 4px rgba(79,158,255,0.1);
+}
+
+.search-wrap{position:relative}
+.search-icon-svg{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--text-muted);
+  pointer-events:none;
+}
+
+.acm-name{color:var(--text);font-weight:600;text-align:left!important}
+
+.pct-pill{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+
+.pct-zero{
+  background:rgba(90,112,144,0.15);
+  color:var(--text-secondary);
+  border:1px solid rgba(90,112,144,0.25);
+}
+
+.pct-low{
+  background:rgba(16,201,129,0.15);
+  color:var(--green-light);
+  border:1px solid rgba(16,201,129,0.3);
+}
+
+.pct-mid{
+  background:rgba(255,143,94,0.15);
+  color:var(--orange-light);
+  border:1px solid rgba(255,143,94,0.3);
+}
+
+.pct-high{
+  background:rgba(239,68,68,0.15);
+  color:var(--red-light);
+  border:1px solid rgba(239,68,68,0.3);
+}
+
+.divzero{
+  color:var(--text-secondary);
+  font-style:italic;
+  font-size:11px;
+}
+
+.empty-state{
+  padding:80px 40px;
+  text-align:center;
+  color:var(--text-secondary);
+}
+
+.empty-state-icon{
+  font-size:56px;
+  margin-bottom:16px;
+  opacity:0.6;
+}
+
+.empty-state-text{
+  font-size:16px;
+  margin-bottom:8px;
+  color:var(--text);
+  font-weight:600;
+}
+
+.empty-state-sub{
+  font-size:13px;
+  opacity:0.7;
+}
+
+.toast{
+  position:fixed;
+  top:100px;
+  right:30px;
+  background:rgba(30,37,55,0.9);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:16px 22px;
+  color:var(--text);
+  font-size:13px;
+  font-weight:500;
+  box-shadow:var(--shadow-md);
+  z-index:9999;
+  opacity:0;
+  transform:translateY(-20px);
+  transition:all 0.3s;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  max-width:400px;
+  letter-spacing:0.2px;
+}
+
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-left:3px solid var(--green-light)}
+.toast.error{border-left:3px solid var(--red-light)}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,0.02)}
+::-webkit-scrollbar-thumb{background:rgba(79,158,255,0.2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:rgba(79,158,255,0.35)}
+
+@media(max-width:1400px){
+  .charts-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi-strip{grid-template-columns:repeat(3,1fr)}
+}
+
+@media(max-width:900px){
+  .charts-grid{grid-template-columns:1fr}
+  .kpi-strip{grid-template-columns:repeat(2,1fr)}
+  .main{padding:24px 16px}
+  .topbar{padding:0 16px}
+  .filter-row{flex-direction:column;align-items:stretch}
+  .filter-info{margin-left:0}
+  .tab-bar{overflow-x:auto}
+}
+
+@media(max-width:600px){
+  .page-title{font-size:24px}
+  .kpi-strip{grid-template-columns:1fr}
+  .filter-panel{padding:16px}
+  .topbar{height:60px}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <!-- LEFT: Back button + Brand -->
+  <div class="nav-left">
+    <a href="{{ back_url }}" class="btn-back" title="Go Back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+    </a>
+    
+    <div class="brand">
+      <div class="brand-icon">📊</div>
+      <span class="brand-text">{{ module_name }}</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: Actions -->
+  <div class="nav-right">
+    <a href="/cluster-dashboard" class="btn-nav">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="9"/>
+        <rect x="14" y="3" width="7" height="5"/>
+        <rect x="14" y="12" width="7" height="9"/>
+        <rect x="3" y="16" width="7" height="5"/>
+      </svg>
+      <span>Cluster Dashboard</span>
+    </a>
+
+    <a href="javascript:void(0)" onclick="downloadExcel()" class="btn-export">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="11" x2="12" y2="17"/>
+        <polyline points="9 14 12 17 15 14"/>
+      </svg>
+      <span>Export Excel</span>
+    </a>
+  </div>
+</nav>
+
+<div class="main">
+
+  <div class="page-header">
+    <h1 class="page-title"><span style="font-size: 36px; margin-right: 12px;">📊</span><span style="background: var(--blue-g); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">A.H. Report Dashboard</span></h1>
+    <p class="page-sub">Real-time collection & performance analytics · {{ current_date }}</p>
+  </div>
+
+  <div class="filter-panel">
+    <div class="filter-presets">
+      <button class="preset-btn" data-preset="today" onclick="setPreset('today')">📅 Today</button>
+      <button class="preset-btn" data-preset="yesterday" onclick="setPreset('yesterday')">⏪ Yesterday</button>
+      <button class="preset-btn" data-preset="7days" onclick="setPreset('7days')">📊 Last 7 Days</button>
+      <button class="preset-btn" data-preset="30days" onclick="setPreset('30days')">📈 Last 30 Days</button>
+      <button class="preset-btn" data-preset="thismonth" onclick="setPreset('thismonth')">🗓️ This Month</button>
+      <button class="preset-btn" data-preset="custom" onclick="setPreset('custom')">⚙️ Custom</button>
+      <button class="preset-btn" data-preset="all" onclick="setPreset('all')">🌐 All Data</button>
+    </div>
+
+    <div class="filter-row">
+      <div class="filter-group">
+        <label class="filter-label">From</label>
+        <input type="date" id="dateFrom" class="filter-input" value="{{ date_from or yesterday }}"/>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label">To</label>
+        <input type="date" id="dateTo" class="filter-input" value="{{ date_to or yesterday }}"/>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-filter" id="applyBtn" onclick="applyFilter()">
+          <span id="filterBtnText">📊 Apply Filter</span>
+        </button>
+        <button class="btn-reset" onclick="resetFilter()">↻ Reset</button>
+      </div>
+
+      <div class="filter-info">
+        <span class="badge-filter" id="rowBadge">{{ filter_info.filtered_rows }} / {{ filter_info.original_rows }} rows</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards Strip -->
+  <div id="kpiStrip" class="kpi-strip">
+    <div class="kpi-card k-blue">
+      <div class="kpi-label">Total Visits</div>
+      <div class="kpi-val" id="kpi-visits">{{ "{:,.0f}".format(kpis.total_visits) }}</div>
+      <div class="kpi-change">↑ 12% from last period</div>
+    </div>
+    <div class="kpi-card k-green">
+      <div class="kpi-label">EMI Received</div>
+      <div class="kpi-val" id="kpi-emi">{{ "{:,.0f}".format(kpis.total_emi_received) }}</div>
+      <div class="kpi-change">↑ 8% from last period</div>
+    </div>
+    <div class="kpi-card k-teal">
+      <div class="kpi-label">Total POS</div>
+      <div class="kpi-val" id="kpi-pos">{{ "{:,.0f}".format(kpis.total_pos) }}</div>
+      <div class="kpi-change">↑ 15% from last period</div>
+    </div>
+    <div class="kpi-card k-purple">
+      <div class="kpi-label">Collection Amount</div>
+      <div class="kpi-val" id="kpi-collection">{{ "{:,.0f}".format(kpis.total_collection) }}</div>
+      <div class="kpi-change">↑ 5% from last period</div>
+    </div>
+    <div class="kpi-card k-orange">
+      <div class="kpi-label">Roll Back</div>
+      <div class="kpi-val" id="kpi-rollback">{{ "{:,.0f}".format(kpis.total_roll_back) }}</div>
+      <div class="kpi-change">↓ 3% from last period</div>
+    </div>
+    <div class="kpi-card k-red">
+      <div class="kpi-label">Actual POS</div>
+      <div class="kpi-val" id="kpi-actualpos">{{ "{:,.0f}".format(kpis.total_actual_pos) }}</div>
+      <div class="kpi-change">↑ 9% from last period</div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">📊 Collection by Bucket</span>
+        <span class="chart-badge">Top Performers</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="bucketChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">📈 Visit vs Collection</span>
+        <span class="chart-badge">Trend Analysis</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="visitCollectionChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">🎯 ACM Performance</span>
+        <span class="chart-badge">Top 5 Performers</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="acmChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">💰 Collection Comparison</span>
+        <span class="chart-badge">All Types</span>
+      </div>
+      <div class="chart-container">
+        <canvas id="collectionComparisonChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Tables Section -->
+  <div class="section">
+    <div class="tab-bar">
+      <button class="tab-btn active" data-tab="bucket">📊 Bucket Wise</button>
+      <button class="tab-btn" data-tab="team">👥 Team Metrics</button>
+      <button class="tab-btn" data-tab="acm">🎯 ACM Wise</button>
+      <button class="tab-btn" data-tab="hourly">🕒 Hour Comparison</button>
+      <button class="tab-btn" data-tab="raw">📄 Raw Data</button>
+    </div>
+
+    <!-- Bucket Tab -->
+    <div class="tab-content active" id="tab-bucket">
+      <div class="section-header" style="border-top:none">
+        <div class="section-title">Bucket-wise Report</div>
+        <span class="section-badge" id="bucketCount">{{ bucket_rows|length }} buckets</span>
+      </div>
+      <div class="tbl-wrap" style="max-height:none">
+        <table class="data-tbl" id="bucketTable">
+          <thead>
+            <tr>
+              <th>Bucket</th>
+              <th>Visits</th>
+              <th>EMI Received</th>
+              <th>POS</th>
+              <th>Collection Amount</th>
+              <th>Roll Back</th>
+              <th>Roll Back POS</th>
+              <th>Actual POS</th>
+              <th>FL Visit</th>
+              <th>FL Collection</th>
+              <th>FL POS</th>
+              <th>FL Roll Back POS</th>
+              <th>Document Signed</th>
+              <th>SME &amp; PL POS</th>
+              <th>SME &amp; PL Collection</th>
+            </tr>
+          </thead>
+          <tbody id="bucketBody">
+            {% for r in bucket_rows %}
+            <tr>
+              <td><span class="bucket-tag">{{ r.bucket }}</span></td>
+              <td>{{ "{:,.0f}".format(r.no_of_visit) }}</td>
+              <td>{{ "{:,.0f}".format(r.emi_received) }}</td>
+              <td>{{ "{:,.0f}".format(r.pos) }}</td>
+              <td>{{ "{:,.0f}".format(r.collection_amount) }}</td>
+              <td>{{ "{:,.0f}".format(r.roll_back_no) }}</td>
+              <td>{{ "{:,.0f}".format(r.roll_back_pos) }}</td>
+              <td>{{ "{:,.0f}".format(r.actual_pos) }}</td>
+              <td>{{ "{:,.0f}".format(r.fund_loan_visit) }}</td>
+              <td>{{ "{:,.0f}".format(r.fund_loan_collection) }}</td>
+              <td>{{ "{:,.0f}".format(r.fund_loan_pos) }}</td>
+              <td>{{ "{:,.0f}".format(r.fund_loan_roll_back) }}</td>
+              <td>{{ "{:,.0f}".format(r.doc_signed) }}</td>
+              <td>{{ "{:,.0f}".format(r.sme_pl_pos) }}</td>
+              <td>{{ "{:,.0f}".format(r.sme_pl_collection) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot id="bucketFooter">
+            {% if bucket_rows %}
+            <tr>
+              <td>TOTAL</td>
+              <td>{{ "{:,.0f}".format(totals.no_of_visit or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.emi_received or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.pos or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.collection_amount or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.roll_back_no or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.roll_back_pos or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.actual_pos or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.fund_loan_visit or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.fund_loan_collection or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.fund_loan_pos or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.fund_loan_roll_back or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.doc_signed or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.sme_pl_pos or 0) }}</td>
+              <td>{{ "{:,.0f}".format(totals.sme_pl_collection or 0) }}</td>
+            </tr>
+            {% endif %}
+          </tfoot>
+        </table>
+      </div>
+      <div class="empty-state" id="bucketEmpty" style="display:{{ 'none' if bucket_rows else 'block' }}">
+        <div class="empty-state-icon">📊</div>
+        <div class="empty-state-text">No bucket data available</div>
+        <div class="empty-state-sub">Try adjusting your date filter</div>
+      </div>
+    </div>
+
+    <!-- Team Metrics Tab -->
+    <div class="tab-content" id="tab-team">
+      <div class="section-header" style="border-top:none">
+        <div class="section-title">Team Activity Metrics</div>
+        <span class="section-badge">Live snapshot</span>
+      </div>
+      <div class="metric-grid" id="teamMetricsGrid">
+        <div class="metric-cell hl-blue"><div class="metric-cell-label">Repo Loan Sign</div><div class="metric-cell-val" id="m-repo">{{ "{:,.0f}".format(team_metrics.no_of_repo_loan_sign) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Repeat Customer Visit</div><div class="metric-cell-val" id="m-repvis">{{ "{:,.0f}".format(team_metrics.repeat_customer_visit) }}</div></div>
+        <div class="metric-cell hl-green"><div class="metric-cell-label">Repeat Customer Solve</div><div class="metric-cell-val" id="m-repsol">{{ "{:,.0f}".format(team_metrics.repeat_customer_solve) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Repeat Customer POS</div><div class="metric-cell-val" id="m-reppos">{{ "{:,.0f}".format(team_metrics.repeat_customer_pos) }}</div></div>
+        <div class="metric-cell hl-blue"><div class="metric-cell-label">ACM Visit</div><div class="metric-cell-val" id="m-acmv">{{ "{:,.0f}".format(team_metrics.acm_visit) }}</div></div>
+        <div class="metric-cell hl-blue"><div class="metric-cell-label">TL Visit</div><div class="metric-cell-val" id="m-tlv">{{ "{:,.0f}".format(team_metrics.tl_visit) }}</div></div>
+        <div class="metric-cell hl-green"><div class="metric-cell-label">ACM Collection Done</div><div class="metric-cell-val" id="m-acmc">{{ "{:,.0f}".format(team_metrics.acm_collection_done) }}</div></div>
+        <div class="metric-cell hl-green"><div class="metric-cell-label">TL Collection Done</div><div class="metric-cell-val" id="m-tlc">{{ "{:,.0f}".format(team_metrics.tl_collection_done) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Notice Sent</div><div class="metric-cell-val" id="m-notice">{{ "{:,.0f}".format(team_metrics.notice_sent) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Calling Done</div><div class="metric-cell-val" id="m-call">{{ "{:,.0f}".format(team_metrics.calling_done_by_team) }}</div></div>
+        <div class="metric-cell hl-green"><div class="metric-cell-label">Present Employee</div><div class="metric-cell-val" id="m-pres">{{ "{:,.0f}".format(team_metrics.present_employee) }}</div></div>
+        <div class="metric-cell hl-red"><div class="metric-cell-label">Absent Employee</div><div class="metric-cell-val" id="m-abs">{{ "{:,.0f}".format(team_metrics.absent_employee) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">BM Visit</div><div class="metric-cell-val" id="m-bm">{{ "{:,.0f}".format(team_metrics.no_of_visit_bm) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Case Count</div><div class="metric-cell-val" id="m-case">{{ "{:,.0f}".format(team_metrics.case_count) }}</div></div>
+        <div class="metric-cell hl-green"><div class="metric-cell-label">Collection Amount</div><div class="metric-cell-val" id="m-camt">{{ "{:,.0f}".format(team_metrics.coll_amt) }}</div></div>
+        <div class="metric-cell"><div class="metric-cell-label">Zero Bkt Transfer</div><div class="metric-cell-val" id="m-zero">{{ "{:,.0f}".format(team_metrics.count_of_zero_bkt_transfer) }}</div></div>
+      </div>
+    </div>
+
+    <!-- ACM Tab -->
+    <div class="tab-content" id="tab-acm">
+      <div class="section-header" style="border-top:none">
+        <div class="section-title">ACM-wise Performance (<span id="acmCount">{{ acm_table|length }}</span> ACMs)</div>
+        <div class="search-wrap">
+          <svg class="search-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="text" id="acmSearch" class="acm-search" placeholder="Search ACM name…"/>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl" id="acmTable">
+          <thead>
+            <tr>
+              <th>Name of ACM</th>
+              <th>No of visit done</th>
+              <th>No of case in which amount</th>
+              <th>No of case shift</th>
+              <th>Total Amount collected</th>
+              <th>% Roll back</th>
+            </tr>
+          </thead>
+          <tbody id="acmBody">
+            {% for a in acm_table %}
+            <tr>
+              <td class="acm-name">{{ a.name }}</td>
+              <td>
+                {% if a.visits in ('', None) %}
+                  {{ '' }}
+                {% else %}
+                  {{ "{:,}".format(a.visits) }}
+                {% endif %}
+              </td>
+              <td>
+                {% if a.cases_amount in ('', None) %}
+                  {{ '' }}
+                {% else %}
+                  {{ "{:,}".format(a.cases_amount) }}
+                {% endif %}
+              </td>
+              <td>
+                {% if a.cases_shift in ('', None) %}
+                  {{ '' }}
+                {% else %}
+                  {{ "{:,}".format(a.cases_shift) }}
+                {% endif %}
+              </td>
+              <td>
+                {% if a.amount_display is defined %}
+                  {{ a.amount_display }}
+                {% else %}
+                  {{ "{:,.0f}".format(a.amount) }}
+                {% endif %}
+              </td>
+              <td>
+                {% if a.roll_back_display is defined %}
+                  {% if a.roll_back_display == '#DIV/0!' %}
+                    <span class="divzero">#DIV/0!</span>
+                  {% elif a.roll_back_pct == 0 %}
+                    <span class="pct-pill pct-zero">0%</span>
+                  {% elif a.roll_back_pct < 20 %}
+                    <span class="pct-pill pct-low">{{ a.roll_back_pct }}%</span>
+                  {% elif a.roll_back_pct < 40 %}
+                    <span class="pct-pill pct-mid">{{ a.roll_back_pct }}%</span>
+                  {% else %}
+                    <span class="pct-pill pct-high">{{ a.roll_back_pct }}%</span>
+                  {% endif %}
+                {% else %}
+                  {% if a.visits == 0 %}
+                    <span class="divzero">#DIV/0!</span>
+                  {% elif a.roll_back_pct == 0 %}
+                    <span class="pct-pill pct-zero">0%</span>
+                  {% elif a.roll_back_pct < 20 %}
+                    <span class="pct-pill pct-low">{{ a.roll_back_pct }}%</span>
+                  {% elif a.roll_back_pct < 40 %}
+                    <span class="pct-pill pct-mid">{{ a.roll_back_pct }}%</span>
+                  {% else %}
+                    <span class="pct-pill pct-high">{{ a.roll_back_pct }}%</span>
+                  {% endif %}
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="acmEmpty" style="display:{{ 'none' if acm_table else 'block' }}">
+        <div class="empty-state-icon">👥</div>
+        <div class="empty-state-text">No ACM data available</div>
+      </div>
+    </div>
+
+
+    <div class="tab-content" id="tab-hourly">
+
+  <div class="section-header" style="border-top:none">
+      <div class="section-title">
+          Hour Wise Visits
+      </div>
+  </div>
+
+  <div class="tbl-wrap">
+      <table class="data-tbl">
+          <thead>
+              <tr>
+                  <th>Hour</th>
+                  <th>Total Visit</th>
+                  <th>Action</th>
+              </tr>
+          </thead>
+
+          <tbody id="hourBody">
+          </tbody>
+      </table>
+  </div>
+
+</div>
+
+    <!-- Raw Data Tab -->
+    <div class="tab-content" id="tab-raw">
+      <div class="section-header" style="border-top:none">
+        <div class="section-title">Raw CSV Data</div>
+        <span class="section-badge" id="rawBadge">{{ raw_data|length }} rows · {{ raw_columns|length }} cols</span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="data-tbl" id="rawTable">
+          <thead>
+            <tr>{% for col in raw_columns %}<th>{{ col }}</th>{% endfor %}</tr>
+          </thead>
+          <tbody id="rawBody">
+            {% for row in raw_data %}
+            <tr>
+              {% for col in raw_columns %}
+              <td>{{ row[col] if row[col] not in ('', 'nan', None) else '—' }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Chart configurations with futuristic styling
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      labels: {
+        color: '#a0b0cc',
+        font: { family: "'Inter', sans-serif", size: 12, weight: '600' },
+        padding: 16,
+        usePointStyle: true,
+      }
+    }
+  }
+};
+
+// Color palette
+const colors = {
+  blue: '#4f9eff',
+  green: '#10c981',
+  orange: '#ff8f5e',
+  red: '#ef4444',
+  purple: '#c084fc',
+  teal: '#14b8a6',
+  yellow: '#fbbf24'
+};
+
+// Initialize charts
+let bucketChart, visitCollectionChart, acmChart, collectionComparisonChart;
+
+function initCharts() {
+  // Bucket Chart
+  const bucketCtx = document.getElementById('bucketChart')?.getContext('2d');
+  if (bucketCtx) {
+    bucketChart = new Chart(bucketCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Bucket 0-30', 'Bucket 30-60', 'Bucket 60-90', 'Bucket 90+'],
+        datasets: [{
+          label: 'Collection Amount',
+          data: [45000, 62000, 38000, 28000],
+          backgroundColor: [colors.blue, colors.green, colors.orange, colors.red],
+          borderRadius: 8,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+            ticks: { color: '#a0b0cc', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#a0b0cc', font: { size: 12, weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  // Visit vs Collection Chart
+  const visitCtx = document.getElementById('visitCollectionChart')?.getContext('2d');
+  if (visitCtx) {
+    visitCollectionChart = new Chart(visitCtx, {
+      type: 'line',
+      data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        datasets: [
+          {
+            label: 'Total Visits',
+            data: [450, 520, 680, 750],
+            borderColor: colors.blue,
+            backgroundColor: 'rgba(79,158,255,0.1)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: colors.blue,
+            pointBorderColor: '#1e2537',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+          },
+          {
+            label: 'Collection Amount',
+            data: [45000, 52000, 68000, 79000],
+            borderColor: colors.green,
+            backgroundColor: 'rgba(16,201,129,0.1)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointBackgroundColor: colors.green,
+            pointBorderColor: '#1e2537',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+          }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+            ticks: { color: '#a0b0cc', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#a0b0cc', font: { size: 12 } }
+          }
+        }
+      }
+    });
+  }
+
+  // ACM Chart
+  const acmCtx = document.getElementById('acmChart')?.getContext('2d');
+  if (acmCtx) {
+    acmChart = new Chart(acmCtx, {
+      type: 'bar',
+      data: {
+        labels: ['ACM 1', 'ACM 2', 'ACM 3', 'ACM 4', 'ACM 5'],
+        datasets: [{
+          label: 'Collection Amount',
+          data: [25000, 22000, 19000, 16000, 12000],
+          backgroundColor: [
+            'rgba(79,158,255,0.8)',
+            'rgba(16,201,129,0.8)',
+            'rgba(255,143,94,0.8)',
+            'rgba(192,132,252,0.8)',
+            'rgba(20,184,166,0.8)'
+          ],
+          borderColor: [colors.blue, colors.green, colors.orange, colors.purple, colors.teal],
+          borderWidth: 1,
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        ...chartDefaults,
+        indexAxis: 'y',
+        scales: {
+          x: {
+            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+            ticks: { color: '#a0b0cc', font: { size: 11 } }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: '#a0b0cc', font: { size: 12, weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  // Collection Comparison Chart
+  const collectionCtx = document.getElementById('collectionComparisonChart')?.getContext('2d');
+  if (collectionCtx) {
+    collectionComparisonChart = new Chart(collectionCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Bucket 0-30', 'Bucket 30-60', 'Bucket 60-90', 'Bucket 90+'],
+        datasets: [
+          {
+            label: 'Collection Amount',
+            data: [45000, 62000, 38000, 28000],
+            backgroundColor: colors.blue,
+            borderRadius: 8,
+            borderSkipped: false,
+          },
+          {
+            label: 'FL Collection',
+            data: [15000, 22000, 12000, 8000],
+            backgroundColor: colors.green,
+            borderRadius: 8,
+            borderSkipped: false,
+          },
+          {
+            label: 'SME & PL Collection',
+            data: [8000, 12000, 6000, 4000],
+            backgroundColor: colors.purple,
+            borderRadius: 8,
+            borderSkipped: false,
+          }
+        ]
+      },
+      options: {
+        ...chartDefaults,
+        scales: {
+          y: {
+            grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+            ticks: { color: '#a0b0cc', font: { size: 11 } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: '#a0b0cc', font: { size: 12, weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + target).classList.add('active');
+    if (this.dataset.tab === 'hourly') {
+    console.log("Hourly tab clicked");
+    loadHourData();
+}
+  });
+});
+
+const acmSearch = document.getElementById('acmSearch');
+if (acmSearch) {
+  acmSearch.addEventListener('input', function(e){
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('#acmTable tbody tr').forEach(tr => {
+      const nameCell = tr.querySelector('.acm-name');
+      if (!nameCell) return;
+      const name = nameCell.textContent.toLowerCase();
+      tr.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+  });
+}
+
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+let currentShowAll = false;
+
+function setPreset(preset) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-preset="${preset}"]`);
+  if (btn) btn.classList.add('active');
+
+  const today = new Date();
+  const fromInput = document.getElementById('dateFrom');
+  const toInput = document.getElementById('dateTo');
+  currentShowAll = false;
+
+  let from, to;
+
+  switch (preset) {
+    case 'today':
+      from = to = formatDate(today);
+      break;
+    case 'yesterday': {
+      const y = new Date(today);
+      y.setDate(today.getDate() - 1);
+      from = to = formatDate(y);
+      break;
+    }
+    case '7days': {
+      const start = new Date(today);
+      start.setDate(today.getDate() - 6);
+      from = formatDate(start);
+      to = formatDate(today);
+      break;
+    }
+    case '30days': {
+      const start = new Date(today);
+      start.setDate(today.getDate() - 29);
+      from = formatDate(start);
+      to = formatDate(today);
+      break;
+    }
+    case 'thismonth': {
+      const start = new Date(today.getFullYear(), today.getMonth(), 1);
+      from = formatDate(start);
+      to = formatDate(today);
+      break;
+    }
+    case 'all':
+      currentShowAll = true;
+      fromInput.disabled = true;
+      toInput.disabled = true;
+      applyFilter();
+      return;
+    case 'custom':
+      fromInput.disabled = false;
+      toInput.disabled = false;
+      fromInput.focus();
+      return;
+  }
+
+  fromInput.value = from;
+  toInput.value = to;
+  fromInput.disabled = false;
+  toInput.disabled = false;
+  applyFilter();
+}
+
+function applyFilter() {
+  const dateFrom = document.getElementById('dateFrom').value;
+  const dateTo = document.getElementById('dateTo').value;
+  const filterBtn = document.getElementById('applyBtn');
+
+  if (!currentShowAll && (!dateFrom || !dateTo)) {
+    showToast('Please select both From and To dates', 'error');
+    return;
+  }
+
+  if (!currentShowAll && dateFrom > dateTo) {
+    showToast('From date cannot be later than To date', 'error');
+    return;
+  }
+
+  filterBtn.disabled = true;
+  filterBtn.innerHTML = '<span class="spinner"></span> Loading...';
+
+  const params = new URLSearchParams();
+  if (currentShowAll) {
+    params.set('show_all', '1');
+  } else {
+    params.set('date_from', dateFrom);
+    params.set('date_to', dateTo);
+  }
+
+  fetch('/api/ah-report/filter?' + params.toString())
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) throw new Error(data.error || 'API error');
+
+      updateKPIs(data.kpis);
+      updateBucketTable(data.bucket_rows, data.totals);
+      updateTeamMetrics(data.team_metrics);
+      updateACMTable(data.acm_table);
+      updateCharts(data.bucket_rows, data.acm_table);
+
+      document.getElementById('rowBadge').textContent =
+        `${data.filter_info.filtered_rows} / ${data.filter_info.original_rows} rows`;
+      document.getElementById('bucketCount').textContent = `${data.bucket_rows.length} buckets`;
+      document.getElementById('acmCount').textContent = data.acm_table.length;
+
+      showToast(`✅ Loaded ${data.filter_info.filtered_rows} rows`, 'success');
+    })
+    .catch(err => {
+      console.error(err);
+      showToast('❌ Filter failed: ' + err.message, 'error');
+    })
+    .finally(() => {
+      filterBtn.disabled = false;
+      filterBtn.innerHTML = '📊 Apply Filter';
+    });
+}
+
+function resetFilter() {
+  setPreset('yesterday');
+}
+
+function updateKPIs(kpis) {
+  document.getElementById('kpi-visits').textContent = formatNum(kpis.total_visits || 0);
+  document.getElementById('kpi-emi').textContent = formatNum(kpis.total_emi_received || 0);
+  document.getElementById('kpi-pos').textContent = formatNum(kpis.total_pos || 0);
+  document.getElementById('kpi-collection').textContent = formatNum(kpis.total_collection || 0);
+  document.getElementById('kpi-rollback').textContent = formatNum(kpis.total_roll_back || 0);
+  document.getElementById('kpi-actualpos').textContent = formatNum(kpis.total_actual_pos || 0);
+}
+
+function updateBucketTable(rows, totals) {
+  const tbody = document.getElementById('bucketBody');
+  const tfoot = document.getElementById('bucketFooter');
+  const empty = document.getElementById('bucketEmpty');
+
+  if (!rows || rows.length === 0) {
+    tbody.innerHTML = '';
+    tfoot.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><span class="bucket-tag">${r.bucket}</span></td>
+      <td>${formatNum(r.no_of_visit)}</td>
+      <td>${formatNum(r.emi_received)}</td>
+      <td>${formatNum(r.pos)}</td>
+      <td>${formatNum(r.collection_amount)}</td>
+      <td>${formatNum(r.roll_back_no)}</td>
+      <td>${formatNum(r.roll_back_pos)}</td>
+      <td>${formatNum(r.actual_pos)}</td>
+      <td>${formatNum(r.fund_loan_visit)}</td>
+      <td>${formatNum(r.fund_loan_collection)}</td>
+      <td>${formatNum(r.fund_loan_pos)}</td>
+      <td>${formatNum(r.fund_loan_roll_back)}</td>
+      <td>${formatNum(r.doc_signed)}</td>
+      <td>${formatNum(r.sme_pl_pos)}</td>
+      <td>${formatNum(r.sme_pl_collection)}</td>
+    </tr>
+  `).join('');
+
+  tfoot.innerHTML = `
+    <tr>
+      <td>TOTAL</td>
+      <td>${formatNum(totals.no_of_visit || 0)}</td>
+      <td>${formatNum(totals.emi_received || 0)}</td>
+      <td>${formatNum(totals.pos || 0)}</td>
+      <td>${formatNum(totals.collection_amount || 0)}</td>
+      <td>${formatNum(totals.roll_back_no || 0)}</td>
+      <td>${formatNum(totals.roll_back_pos || 0)}</td>
+      <td>${formatNum(totals.actual_pos || 0)}</td>
+      <td>${formatNum(totals.fund_loan_visit || 0)}</td>
+      <td>${formatNum(totals.fund_loan_collection || 0)}</td>
+      <td>${formatNum(totals.fund_loan_pos || 0)}</td>
+      <td>${formatNum(totals.fund_loan_roll_back || 0)}</td>
+      <td>${formatNum(totals.doc_signed || 0)}</td>
+      <td>${formatNum(totals.sme_pl_pos || 0)}</td>
+      <td>${formatNum(totals.sme_pl_collection || 0)}</td>
+    </tr>
+  `;
+}
+
+function updateTeamMetrics(metrics) {
+  const map = {
+    'no_of_repo_loan_sign': 'm-repo',
+    'repeat_customer_visit': 'm-repvis',
+    'repeat_customer_solve': 'm-repsol',
+    'repeat_customer_pos': 'm-reppos',
+    'acm_visit': 'm-acmv',
+    'tl_visit': 'm-tlv',
+    'acm_collection_done': 'm-acmc',
+    'tl_collection_done': 'm-tlc',
+    'notice_sent': 'm-notice',
+    'calling_done_by_team': 'm-call',
+    'present_employee': 'm-pres',
+    'absent_employee': 'm-abs',
+    'no_of_visit_bm': 'm-bm',
+    'case_count': 'm-case',
+    'coll_amt': 'm-camt',
+    'count_of_zero_bkt_transfer': 'm-zero',
+  };
+  for (const [key, elId] of Object.entries(map)) {
+    const el = document.getElementById(elId);
+    if (el) el.textContent = formatNum(metrics[key] || 0);
+  }
+}
+
+function updateACMTable(rows) {
+  const tbody = document.getElementById('acmBody');
+  const empty = document.getElementById('acmEmpty');
+
+  if (!rows || rows.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = rows.map(a => `
+    <tr>
+      <td class="acm-name">${a.name ?? ''}</td>
+      <td>${(a.visits === '' || a.visits === null) ? '' : formatNum(a.visits)}</td>
+      <td>${(a.cases_amount === '' || a.cases_amount === null) ? '' : formatNum(a.cases_amount)}</td>
+      <td>${(a.cases_shift === '' || a.cases_shift === null) ? '' : formatNum(a.cases_shift)}</td>
+      <td>${(a.amount_display !== undefined) ? a.amount_display : formatNum(a.amount)}</td>
+      <td>${
+        (a.visits === 0) ? '<span class="divzero">#DIV/0!</span>' :
+        (a.roll_back_pct === 0) ? '<span class="pct-pill pct-zero">0%</span>' :
+        (a.roll_back_pct < 20) ? `<span class="pct-pill pct-low">${a.roll_back_pct}%</span>` :
+        (a.roll_back_pct < 40) ? `<span class="pct-pill pct-mid">${a.roll_back_pct}%</span>` :
+        `<span class="pct-pill pct-high">${a.roll_back_pct}%</span>`
+      }</td>
+    </tr>
+  `).join('');
+}
+
+function updateCharts(bucketRows, acmRows) {
+  // Update Bucket Chart
+  if (bucketChart && bucketRows && bucketRows.length > 0) {
+    bucketChart.data.labels = bucketRows.map(r => r.bucket || 'N/A');
+    bucketChart.data.datasets[0].data = bucketRows.map(r => r.collection_amount || 0);
+    bucketChart.update('none');
+  }
+
+  // Update Visit vs Collection Chart
+  if (visitCollectionChart && bucketRows && bucketRows.length > 0) {
+    visitCollectionChart.data.labels = bucketRows.map(r => r.bucket || 'N/A');
+    visitCollectionChart.data.datasets[0].data = bucketRows.map(r => r.no_of_visit || 0);
+    visitCollectionChart.data.datasets[1].data = bucketRows.map(r => r.collection_amount || 0);
+    visitCollectionChart.update('none');
+  }
+
+  // Update Collection Comparison Chart
+  if (collectionComparisonChart && bucketRows && bucketRows.length > 0) {
+    collectionComparisonChart.data.labels = bucketRows.map(r => r.bucket || 'N/A');
+    collectionComparisonChart.data.datasets[0].data = bucketRows.map(r => r.collection_amount || 0);
+    collectionComparisonChart.data.datasets[1].data = bucketRows.map(r => r.fund_loan_collection || 0);
+    collectionComparisonChart.data.datasets[2].data = bucketRows.map(r => r.sme_pl_collection || 0);
+    collectionComparisonChart.update('none');
+  }
+
+  // Update ACM Chart
+  if (acmChart && acmRows && acmRows.length > 0) {
+    const top5 = acmRows.slice(0, 5);
+    acmChart.data.labels = top5.map(a => a.name || 'N/A');
+    acmChart.data.datasets[0].data = top5.map(a => a.amount || 0);
+    acmChart.update('none');
+  }
+}
+
+function formatNum(n) {
+  if (typeof n !== 'number') n = parseFloat(n) || 0;
+  return n.toLocaleString('en-IN', {maximumFractionDigits: 0});
+}
+
+function downloadExcel() {
+  const params = new URLSearchParams();
+  if (currentShowAll) {
+    params.set('show_all', '1');
+  } else {
+    params.set('date_from', document.getElementById('dateFrom').value);
+    params.set('date_to', document.getElementById('dateTo').value);
+  }
+  window.location.href = '/download/ah-report?' + params.toString();
+}
+
+(function init() {
+  initCharts();
+  const from = document.getElementById('dateFrom').value;
+  const to = document.getElementById('dateTo').value;
+  const today = formatDate(new Date());
+  const yest = formatDate(new Date(Date.now() - 86400000));
+
+  let preset = 'custom';
+  if (from === today && to === today) preset = 'today';
+  else if (from === yest && to === yest) preset = 'yesterday';
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-preset="${preset}"]`);
+  if (btn) btn.classList.add('active');
+})();
+
+
+
+function loadHourData() {
+    alert("loadHourData called");
+    console.log("loadHourData called");
+    const date =
+        document.getElementById('dateFrom').value;
+
+    console.log("=================================");
+    console.log("loadHourData()");
+    console.log("Selected Date:", date);
+
+    fetch(`/api/ah-report/hourly?date_from=${date}`)
+        .then(res => {
+
+            console.log("Status:", res.status);
+
+            return res.json();
+        })
+        .then(data => {
+
+            console.log("API Response:");
+            console.log(data);
+
+            let html = '';
+
+            data.forEach(r => {
+
+                console.log(
+                    "Hour:",
+                    r.Hour,
+                    "Total:",
+                    r.TotalRecords
+                );
+
+                html += `
+                <tr>
+                    <td>${r.Hour}</td>
+                    <td>${r.TotalRecords}</td>
+                </tr>`;
+            });
+
+            document.getElementById('hourBody').innerHTML = html;
+
+            console.log("Rows Rendered:", data.length);
+            console.log("=================================");
+        })
+        .catch(err => {
+            console.error("ERROR:", err);
+        });
+}
+
+
+function compareHour(hour){
+
+    const date =
+      document.getElementById('dateFrom').value;
+
+    fetch(`/api/ah-report/hourly-compare?date=${date}&hour=${hour}`)
+      .then(r => r.json())
+      .then(rows => {
+
+        let html = `
+        <table class="data-tbl">
+          <tr>
+            <th>Date</th>
+            <th>Hour</th>
+            <th>Total Visit</th>
+          </tr>`;
+
+        rows.forEach(r => {
+
+          html += `
+          <tr>
+            <td>${r.DepositDate}</td>
+            <td>${hour}:00</td>
+            <td>${r.TotalRecords}</td>
+          </tr>`;
+        });
+
+        html += '</table>';
+
+        document.getElementById(
+          'hourCompareData'
+        ).innerHTML = html;
+
+        document.getElementById(
+          'hourModal'
+        ).style.display = 'block';
+      });
+}
+
+function closeHourModal(){
+    document.getElementById('hourModal').style.display='none';
+}
+
+console.log("Hour script loaded");
+</script>
+
+<script>
+console.log("AH Report JS Loaded");
+
+function loadHourData() {
+    console.log("loadHourData CALLED");
+
+    fetch('/api/ah-report/hourly?date_from=2026-06-24')
+        .then(r => r.json())
+        .then(data => {
+            console.log("API RESPONSE:", data);
+        })
+        .catch(err => {
+            console.error("ERROR:", err);
+        });
+}
+</script>
+
+</body>
+</html>

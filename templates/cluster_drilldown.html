@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cluster Drilldown — {{ selected_cluster }}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #0a0e1a;
+  color: #e8edf5;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  border-radius: 16px;
+  border: 1px solid rgba(56,189,248,.15);
+}
+.back-btn {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: rgba(56,189,248,.1);
+  color: #38bdf8;
+  border: 1px solid rgba(56,189,248,.3);
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none; font-size: 1.4rem;
+  transition: all .2s;
+}
+.back-btn:hover { background: rgba(56,189,248,.2); transform: translateX(-2px); }
+.header h1 {
+  font-size: 1.6rem; font-weight: 700;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-meta { margin-left: auto; color: #8aa0bb; font-size: .9rem; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  background: linear-gradient(135deg, #0f172a, #131c2f);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.filter-bar label {
+  font-size: .75rem;
+  color: #8aa0bb;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.filter-bar select {
+  background: #0a0e1a;
+  border: 1px solid rgba(56,189,248,.3);
+  color: #e8edf5;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: .95rem;
+  min-width: 240px;
+  cursor: pointer;
+  outline: none;
+}
+.filter-bar select:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+.row-badge {
+  margin-left: auto;
+  padding: 8px 16px;
+  background: rgba(34,197,94,.15);
+  color: #4ade80;
+  border-radius: 20px;
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+/* ── BREADCRUMB ── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 16px; padding: 12px 20px;
+  background: rgba(15,23,42,.5);
+  border-radius: 10px;
+  font-size: .9rem;
+  flex-wrap: wrap;
+}
+.breadcrumb a {
+  color: #38bdf8; text-decoration: none;
+  padding: 4px 12px; border-radius: 6px;
+  transition: all .15s;
+}
+.breadcrumb a:hover { background: rgba(56,189,248,.1); }
+.breadcrumb .sep { color: #475569; }
+.breadcrumb .current { color: #fff; font-weight: 600; }
+
+/* ── KPI CARDS ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: linear-gradient(135deg, #0f172a, #1a2541);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 14px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+}
+.kpi-label { font-size: .7rem; color: #8aa0bb; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+.kpi-value { font-size: 1.6rem; font-weight: 700; color: #fff; }
+
+/* ── TABLE CARD ── */
+.table-card {
+  background: linear-gradient(135deg, #0f172a, #131c2f);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.table-card-header {
+  padding: 18px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(56,189,248,.1);
+}
+.table-card-title { font-size: 1.1rem; font-weight: 700; color: #fff; }
+.table-card-badge {
+  padding: 6px 14px;
+  background: rgba(56,189,248,.15);
+  color: #38bdf8;
+  border-radius: 12px;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.table-wrap { overflow-x: auto; max-height: 600px; }
+table {
+  width: 100%; border-collapse: collapse;
+  font-size: .9rem;
+}
+thead { position: sticky; top: 0; background: #131c2f; z-index: 10; }
+thead th {
+  padding: 14px 16px;
+  text-align: right;
+  color: #8aa0bb;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(56,189,248,.1);
+  white-space: nowrap;
+}
+thead th:first-child { text-align: left; }
+tbody td {
+  padding: 14px 16px;
+  text-align: right;
+  border-bottom: 1px solid rgba(56,189,248,.05);
+  color: #cbd5e1;
+}
+tbody td:first-child { text-align: left; font-weight: 600; color: #fff; }
+tbody tr.clickable { cursor: pointer; transition: background .15s; }
+tbody tr.clickable:hover { background: rgba(56,189,248,.07); }
+tbody tr.total-row {
+  background: rgba(56,189,248,.08);
+  font-weight: 700;
+  border-top: 2px solid #38bdf8;
+}
+tbody tr.total-row td { color: #fff; }
+
+/* Bucket badges */
+.bucket-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.bucket-pill:hover { transform: scale(1.05); }
+.b-write-off { background: rgba(245,158,11,.15); color: #fbbf24; border: 1px solid rgba(245,158,11,.3); }
+.b-90       { background: rgba(239,68,68,.15);  color: #f87171; border: 1px solid rgba(239,68,68,.3); }
+.b-60-90    { background: rgba(249,115,22,.15); color: #fb923c; border: 1px solid rgba(249,115,22,.3); }
+.b-30-60    { background: rgba(234,179,8,.15);  color: #facc15; border: 1px solid rgba(234,179,8,.3); }
+.b-0-30     { background: rgba(34,197,94,.15);  color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+.b-restructure { background: rgba(168,85,247,.15); color: #c084fc; border: 1px solid rgba(168,85,247,.3); }
+.b-unknown  { background: rgba(148,163,184,.15); color: #94a3b8; border: 1px solid rgba(148,163,184,.3); }
+
+/* Loading */
+.loading {
+  text-align: center; padding: 40px;
+  color: #8aa0bb;
+}
+.spinner {
+  display: inline-block;
+  width: 28px; height: 28px;
+  border: 3px solid rgba(56,189,248,.2);
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty {
+  text-align: center; padding: 60px 20px;
+  color: #64748b;
+}
+.empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: .5; }
+
+/* Detail sections (animated) */
+.detail-section {
+  animation: slideDown .3s ease;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* INR formatting */
+.amount { color: #4ade80; font-weight: 600; font-variant-numeric: tabular-nums; }
+.count { color: #38bdf8; font-weight: 600; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="{{ back_url }}" class="back-btn">←</a>
+  <h1>🔍 Cluster Drilldown Analytics</h1>
+  <div class="header-meta">{{ current_date }} · {{ employee_name }}</div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <label>Cluster:</label>
+  <select id="clusterSelect" onchange="onClusterChange()">
+    <option value="All" {% if selected_cluster == 'All' %}selected{% endif %}>All Clusters</option>
+    {% for c in clusters %}
+      <option value="{{ c }}" {% if selected_cluster == c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <div class="row-badge" id="rowBadge">{{ "{:,}".format(total_rows) }} rows</div>
+</div>
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb" id="breadcrumb">
+  <a href="#" onclick="resetDrilldown(); return false;">🏠 All Clusters</a>
+  <span class="sep">›</span>
+  <span class="current" id="bcCluster">{{ selected_cluster }}</span>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-grid" id="kpiGrid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Visits</div>
+    <div class="kpi-value" id="kpiVisits">{{ "{:,.0f}".format(kpis.get('total_visits', 0)) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">EMI Received</div>
+    <div class="kpi-value" id="kpiEmi">{{ "{:,.0f}".format(kpis.get('total_emi_received', 0)) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Total POS</div>
+    <div class="kpi-value" id="kpiPos">₹{{ "{:,.0f}".format(kpis.get('total_pos', 0)) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Collection</div>
+    <div class="kpi-value" id="kpiCollection">₹{{ "{:,.0f}".format(kpis.get('total_collection', 0)) }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Rollback</div>
+    <div class="kpi-value" id="kpiRollback">{{ "{:,.0f}".format(kpis.get('total_rollback', 0)) }}</div>
+  </div>
+</div>
+
+<!-- BUCKET TABLE -->
+<div class="table-card">
+  <div class="table-card-header">
+    <div class="table-card-title">📊 Bucket-wise Report</div>
+    <div class="table-card-badge" id="bucketCount">{{ bucket_rows|length }} buckets</div>
+  </div>
+  <div class="table-wrap">
+    <table id="bucketTable">
+      <thead>
+        <tr>
+          <th>Bucket</th>
+          <th>Visits</th>
+          <th>EMI Recv</th>
+          <th>POS</th>
+          <th>Collection</th>
+          <th>Roll Back</th>
+          <th>RB POS</th>
+          <th>FL Visit</th>
+          <th>FL Collection</th>
+          <th>SME & PL</th>
+        </tr>
+      </thead>
+      <tbody id="bucketTbody">
+        {% for row in bucket_rows %}
+        <tr class="clickable" onclick="drillToMIS('{{ row.bucket|e }}')">
+          <td><span class="bucket-pill {{ {'Write Off':'b-write-off','90+':'b-90','60-90':'b-60-90','30-60':'b-30-60','0-30':'b-0-30','Restructure':'b-restructure'}.get(row.bucket, 'b-unknown') }}">{{ row.bucket }}</span></td>
+          <td class="count">{{ "{:,.0f}".format(row.no_of_visit) }}</td>
+          <td class="count">{{ "{:,.0f}".format(row.no_of_emi_received) }}</td>
+          <td class="amount">{{ "{:,.0f}".format(row.pos) }}</td>
+          <td class="amount">{{ "{:,.0f}".format(row.collection_amount) }}</td>
+          <td class="count">{{ "{:,.0f}".format(row.rollback_count) }}</td>
+          <td class="amount">{{ "{:,.0f}".format(row.rollback_pos) }}</td>
+          <td class="count">{{ "{:,.0f}".format(row.fund_loan_visit) }}</td>
+          <td class="amount">{{ "{:,.0f}".format(row.fund_loan_collection) }}</td>
+          <td class="amount">{{ "{:,.0f}".format(row.sme_pl_collection) }}</td>
+        </tr>
+        {% endfor %}
+        {% if totals %}
+        <tr class="total-row">
+          <td>TOTAL</td>
+          <td>{{ "{:,.0f}".format(totals.get('no_of_visit', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('no_of_emi_received', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('pos', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('collection_amount', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('rollback_count', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('rollback_pos', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('fund_loan_visit', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('fund_loan_collection', 0)) }}</td>
+          <td>{{ "{:,.0f}".format(totals.get('sme_pl_collection', 0)) }}</td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MIS DETAIL (initially hidden) -->
+<div id="misSection" style="display:none"></div>
+
+<!-- EXECUTIVE DETAIL -->
+<div id="execSection" style="display:none"></div>
+
+<!-- LOAN DETAIL -->
+<div id="loanSection" style="display:none"></div>
+
+
+<script>
+let currentCluster = '{{ selected_cluster }}';
+let currentBucket = null;
+let currentMIS = null;
+let currentExec = null;
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+}
+
+function bucketClass(b) {
+  const map = {
+    'Write Off': 'b-write-off',
+    '90+': 'b-90',
+    '60-90': 'b-60-90',
+    '30-60': 'b-30-60',
+    '0-30': 'b-0-30',
+    'Restructure': 'b-restructure'
+  };
+  return map[b] || 'b-unknown';
+}
+
+function onClusterChange() {
+  const c = document.getElementById('clusterSelect').value;
+  window.location.href = `/cluster-drilldown?cluster=${encodeURIComponent(c)}`;
+}
+
+function updateBreadcrumb() {
+  let html = `<a href="#" onclick="resetDrilldown(); return false;">🏠 All Clusters</a>`;
+  html += `<span class="sep">›</span><a href="#" onclick="resetDrilldown(); return false;">${currentCluster}</a>`;
+  if (currentBucket) {
+    html += `<span class="sep">›</span><a href="#" onclick="drillToMIS('${currentBucket}'); return false;">${currentBucket}</a>`;
+  }
+  if (currentMIS) {
+    html += `<span class="sep">›</span><a href="#" onclick="drillToExec('${currentBucket}','${currentMIS}'); return false;">MIS ${currentMIS}</a>`;
+  }
+  if (currentExec) {
+    html += `<span class="sep">›</span><span class="current">EXEC ${currentExec}</span>`;
+  } else if (currentMIS) {
+    html += `<span class="sep">›</span><span class="current">Executives</span>`;
+  } else if (currentBucket) {
+    html += `<span class="sep">›</span><span class="current">MIS List</span>`;
+  }
+  document.getElementById('breadcrumb').innerHTML = html;
+}
+
+function resetDrilldown() {
+  currentBucket = null;
+  currentMIS = null;
+  currentExec = null;
+  document.getElementById('misSection').style.display = 'none';
+  document.getElementById('execSection').style.display = 'none';
+  document.getElementById('loanSection').style.display = 'none';
+  updateBreadcrumb();
+}
+
+async function drillToMIS(bucket) {
+  currentBucket = bucket;
+  currentMIS = null;
+  currentExec = null;
+  document.getElementById('execSection').style.display = 'none';
+  document.getElementById('loanSection').style.display = 'none';
+
+  const section = document.getElementById('misSection');
+  section.style.display = 'block';
+  section.innerHTML = `<div class="table-card detail-section"><div class="loading"><div class="spinner"></div>Loading MIS data for ${bucket}...</div></div>`;
+  updateBreadcrumb();
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    const url = `/api/cluster-drilldown/mis?cluster=${encodeURIComponent(currentCluster)}&bucket=${encodeURIComponent(bucket)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.success) {
+      section.innerHTML = `<div class="table-card"><div class="empty"><div class="empty-icon">⚠️</div>${data.error || 'Failed to load'}</div></div>`;
+      return;
+    }
+
+    if (!data.mis_rows || data.mis_rows.length === 0) {
+      section.innerHTML = `<div class="table-card"><div class="empty"><div class="empty-icon">📭</div>No MIS data for bucket ${bucket}</div></div>`;
+      return;
+    }
+
+    let rowsHtml = data.mis_rows.map(r => `
+      <tr class="clickable" onclick="drillToExec('${bucket}','${r.mis_code}')">
+        <td>${r.mis_code || '—'}</td>
+        <td>${r.mis_name || '—'}</td>
+        <td class="count">${fmtNum(r.no_of_visit)}</td>
+        <td class="count">${fmtNum(r.no_of_emi_received)}</td>
+        <td class="amount">${fmtNum(r.pos)}</td>
+        <td class="amount">${fmtNum(r.collection_amount)}</td>
+        <td class="count">${fmtNum(r.rollback_count)}</td>
+        <td class="amount">${fmtNum(r.rollback_pos)}</td>
+        <td class="amount">${fmtNum(r.fund_loan_collection)}</td>
+        <td class="amount">${fmtNum(r.sme_pl_collection)}</td>
+      </tr>
+    `).join('');
+
+    const t = data.totals || {};
+    rowsHtml += `
+      <tr class="total-row">
+        <td colspan="2">TOTAL (${data.count})</td>
+        <td>${fmtNum(t.no_of_visit)}</td>
+        <td>${fmtNum(t.no_of_emi_received)}</td>
+        <td>${fmtNum(t.pos)}</td>
+        <td>${fmtNum(t.collection_amount)}</td>
+        <td>${fmtNum(t.rollback_count)}</td>
+        <td>${fmtNum(t.rollback_pos)}</td>
+        <td>${fmtNum(t.fund_loan_collection)}</td>
+        <td>${fmtNum(t.sme_pl_collection)}</td>
+      </tr>
+    `;
+
+    section.innerHTML = `
+      <div class="table-card detail-section">
+        <div class="table-card-header">
+          <div class="table-card-title">👥 MIS-wise — Bucket: <span class="bucket-pill ${bucketClass(bucket)}">${bucket}</span></div>
+          <div class="table-card-badge">${data.count} MIS</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>MIS Code</th><th>MIS Name</th>
+                <th>Visits</th><th>EMI</th><th>POS</th><th>Collection</th>
+                <th>RB</th><th>RB POS</th><th>FL Coll</th><th>SME & PL</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  } catch (e) {
+    section.innerHTML = `<div class="table-card"><div class="empty">❌ ${e.message}</div></div>`;
+  }
+}
+
+async function drillToExec(bucket, mis) {
+  currentBucket = bucket;
+  currentMIS = mis;
+  currentExec = null;
+  document.getElementById('loanSection').style.display = 'none';
+
+  const section = document.getElementById('execSection');
+  section.style.display = 'block';
+  section.innerHTML = `<div class="table-card detail-section"><div class="loading"><div class="spinner"></div>Loading executives for MIS ${mis}...</div></div>`;
+  updateBreadcrumb();
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    const url = `/api/cluster-drilldown/executive?cluster=${encodeURIComponent(currentCluster)}&bucket=${encodeURIComponent(bucket)}&mis=${encodeURIComponent(mis)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.success || !data.exec_rows || data.exec_rows.length === 0) {
+      section.innerHTML = `<div class="table-card"><div class="empty"><div class="empty-icon">📭</div>No executive data found</div></div>`;
+      return;
+    }
+
+    let rowsHtml = data.exec_rows.map(r => `
+      <tr class="clickable" onclick="drillToLoans('${bucket}','${mis}','${r.executive_code}')">
+        <td>${r.executive_code || '—'}</td>
+        <td>${r.executive_name || '—'}</td>
+        <td class="count">${fmtNum(r.no_of_visit)}</td>
+        <td class="count">${fmtNum(r.no_of_emi_received)}</td>
+        <td class="amount">${fmtNum(r.pos)}</td>
+        <td class="amount">${fmtNum(r.collection_amount)}</td>
+        <td class="count">${fmtNum(r.rollback_count)}</td>
+        <td class="amount">${fmtNum(r.rollback_pos)}</td>
+        <td class="amount">${fmtNum(r.fund_loan_collection)}</td>
+      </tr>
+    `).join('');
+
+    const t = data.totals || {};
+    rowsHtml += `
+      <tr class="total-row">
+        <td colspan="2">TOTAL (${data.count})</td>
+        <td>${fmtNum(t.no_of_visit)}</td>
+        <td>${fmtNum(t.no_of_emi_received)}</td>
+        <td>${fmtNum(t.pos)}</td>
+        <td>${fmtNum(t.collection_amount)}</td>
+        <td>${fmtNum(t.rollback_count)}</td>
+        <td>${fmtNum(t.rollback_pos)}</td>
+        <td>${fmtNum(t.fund_loan_collection)}</td>
+      </tr>
+    `;
+
+    section.innerHTML = `
+      <div class="table-card detail-section">
+        <div class="table-card-header">
+          <div class="table-card-title">🧑‍💼 Executive-wise — Bucket: <span class="bucket-pill ${bucketClass(bucket)}">${bucket}</span> · MIS: ${mis}</div>
+          <div class="table-card-badge">${data.count} executives</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Exec Code</th><th>Exec Name</th>
+                <th>Visits</th><th>EMI</th><th>POS</th><th>Collection</th>
+                <th>RB</th><th>RB POS</th><th>FL Coll</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  } catch (e) {
+    section.innerHTML = `<div class="table-card"><div class="empty">❌ ${e.message}</div></div>`;
+  }
+}
+
+async function drillToLoans(bucket, mis, exec) {
+  currentExec = exec;
+  const section = document.getElementById('loanSection');
+  section.style.display = 'block';
+  section.innerHTML = `<div class="table-card detail-section"><div class="loading"><div class="spinner"></div>Loading loans for ${exec}...</div></div>`;
+  updateBreadcrumb();
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    const url = `/api/cluster-drilldown/loans?cluster=${encodeURIComponent(currentCluster)}&bucket=${encodeURIComponent(bucket)}&mis=${encodeURIComponent(mis)}&executive=${encodeURIComponent(exec)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.success || !data.records || data.records.length === 0) {
+      section.innerHTML = `<div class="table-card"><div class="empty"><div class="empty-icon">📭</div>No loans found</div></div>`;
+      return;
+    }
+
+    const headHtml = data.columns.map(c => `<th>${c.replace(/_/g,' ').toUpperCase()}</th>`).join('');
+    const bodyHtml = data.records.map(r => {
+      const cells = data.columns.map(c => {
+        const v = r[c];
+        if (typeof v === 'number') return `<td class="amount">${fmtNum(v)}</td>`;
+        return `<td>${v || '—'}</td>`;
+      }).join('');
+      return `<tr>${cells}</tr>`;
+    }).join('');
+
+    section.innerHTML = `
+      <div class="table-card detail-section">
+        <div class="table-card-header">
+          <div class="table-card-title">📄 Loan Details — ${exec} · MIS ${mis} · <span class="bucket-pill ${bucketClass(bucket)}">${bucket}</span></div>
+          <div class="table-card-badge">${data.count} loans</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${headHtml}</tr></thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        </div>
+      </div>`;
+  } catch (e) {
+    section.innerHTML = `<div class="table-card"><div class="empty">❌ ${e.message}</div></div>`;
+  }
+}
+</script>
+
+</body>
+</html>

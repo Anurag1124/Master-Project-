@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ api_name }} — Activity</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--surface:#161b22;--card:#1c2333;--border:#30363d;
+  --text:#e8edf5;--muted:#8b949e;--blue:#3b82f6;--green:#22c55e;
+  --red:#ef4444;--yellow:#f59e0b;--purple:#8b5cf6;--cyan:#06b6d4;
+  --radius:12px;
+}
+body{background:var(--bg);color:var(--text);
+     font-family:'DM Sans',system-ui,sans-serif;min-height:100vh}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 24px;height:60px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.logo{font-size:1.1rem;font-weight:700;color:var(--blue)}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.breadcrumb a{color:var(--muted);text-decoration:none}
+.breadcrumb a:hover{color:var(--blue)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.emp-badge{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+           border-radius:20px;padding:4px 14px;font-size:.8rem;color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:8px;
+     font-size:.83rem;font-weight:500;cursor:pointer;border:none;text-decoration:none;
+     transition:all .18s}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--card);color:var(--text)}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#2563eb}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#16a34a}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.page{padding:24px;max-width:1600px;margin:0 auto}
+
+/* Hero */
+.api-hero{
+  background:linear-gradient(135deg,var(--card) 0%,rgba(139,92,246,.08) 100%);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px 28px;margin-bottom:24px;
+}
+.api-hero-top{display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.api-icon{width:52px;height:52px;border-radius:12px;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.api-hero-info h1{font-size:1.25rem;font-weight:700;margin-bottom:4px}
+.api-hero-info p{color:var(--muted);font-size:.82rem}
+.api-stats-row{display:flex;gap:20px;flex-wrap:wrap}
+.a-stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:14px 18px;text-align:center;min-width:100px;
+}
+.a-stat-val{font-size:1.4rem;font-weight:700;margin-bottom:2px}
+.a-stat-lbl{font-size:.7rem;color:var(--muted);text-transform:uppercase}
+
+/* Filter bar */
+.filter-bar{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 20px;margin-bottom:24px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.filter-bar label{font-size:.82rem;color:var(--muted)}
+.filter-bar input[type="date"]{background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:6px 12px;font-size:.82rem}
+.filter-bar input:focus{outline:none;border-color:var(--blue)}
+
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+             gap:20px;margin-bottom:24px}
+.chart-card{background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius);padding:20px}
+.chart-title{font-size:.88rem;font-weight:600;margin-bottom:14px}
+.chart-body{height:240px}
+
+/* Activity table */
+.table-wrap{background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.table-header{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px}
+.table-title{font-size:.93rem;font-weight:600}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.table-search{background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:6px 12px;font-size:.82rem;width:200px}
+.table-search:focus{outline:none;border-color:var(--blue)}
+select.col-filter{background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:8px;padding:6px 12px;font-size:.82rem}
+.act-table{width:100%;border-collapse:collapse}
+.act-table th{background:var(--surface);color:var(--muted);font-size:.72rem;
+  font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+  padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);
+  white-space:nowrap;position:sticky;top:60px}
+.act-table td{padding:10px 14px;font-size:.81rem;
+  border-bottom:1px solid rgba(48,54,61,.4);vertical-align:middle;
+  max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-table tr:last-child td{border-bottom:none}
+.act-table tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;
+       padding:2px 9px;border-radius:10px;font-size:.71rem;font-weight:600}
+.badge-success{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-danger {background:rgba(239,68,68,.15); color:var(--red)}
+.badge-warn   {background:rgba(245,158,11,.15);color:var(--yellow)}
+.badge-info   {background:rgba(59,130,246,.15);color:var(--blue)}
+.loan-chip{
+  display:inline-block;background:rgba(6,182,212,.1);color:var(--cyan);
+  border:1px solid rgba(6,182,212,.25);border-radius:6px;
+  padding:2px 8px;font-size:.73rem;font-family:monospace;font-weight:600;
+}
+.resp-fast{color:var(--green)}
+.resp-med {color:var(--yellow)}
+.resp-slow{color:var(--red)}
+.pagination{display:flex;align-items:center;justify-content:center;gap:8px;
+            padding:16px;border-top:1px solid var(--border)}
+.page-btn{background:var(--surface);border:1px solid var(--border);
+  color:var(--text);border-radius:6px;padding:5px 12px;font-size:.8rem;
+  cursor:pointer;transition:all .15s}
+.page-btn:hover{border-color:var(--blue);color:var(--blue)}
+.page-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+.page-info{color:var(--muted);font-size:.8rem}
+.row-count{background:rgba(59,130,246,.12);color:var(--blue);
+           border-radius:12px;padding:2px 10px;font-size:.75rem;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">⚡ Intelligence Dashboard</div>
+    <div class="breadcrumb">
+      <a href="/api-logs?date_from={{ date_from }}&date_to={{ date_to }}">🔌 API Logs</a>
+      <span>›</span>
+      <a href="{{ back_url }}">{{ vendor_name }}</a>
+      <span>›</span>
+      <span>{{ api_name }}</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="emp-badge">👤 {{ employee_name }}</div>
+    <a href="{{ back_url }}" class="btn btn-ghost btn-sm">← {{ vendor_name }}</a>
+    <a href="/download/api-logs?vendor={{ vendor_name|urlencode }}&api={{ api_name|urlencode }}&date_from={{ date_from }}&date_to={{ date_to }}"
+       class="btn btn-success btn-sm">⬇ Export</a>
+    <a href="/logout" class="btn btn-ghost btn-sm">Logout</a>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ── API Hero ───────────────────────────────────────────── -->
+  <div class="api-hero">
+    <div class="api-hero-top">
+      <div class="api-icon">🔍</div>
+      <div class="api-hero-info">
+        <h1>{{ api_name }}</h1>
+        <p>Vendor: <strong>{{ vendor_name }}</strong>
+          {% if date_from %} · {{ date_from }} → {{ date_to }}{% endif %}
+          &nbsp;·&nbsp; <strong>{{ total_rows }}</strong> records
+        </p>
+      </div>
+    </div>
+    <div class="api-stats-row">
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--blue)">
+          {{ "{:,}".format(api_stats.total_hits) }}
+        </div>
+        <div class="a-stat-lbl">Total Hits</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--green)">
+          {{ "{:,}".format(api_stats.success_count) }}
+        </div>
+        <div class="a-stat-lbl">Success</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--red)">
+          {{ "{:,}".format(api_stats.failed_count) }}
+        </div>
+        <div class="a-stat-lbl">Failed</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--purple)">
+          {{ api_stats.success_rate }}%
+        </div>
+        <div class="a-stat-lbl">Success Rate</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--yellow)">
+          {{ api_stats.avg_response }}
+        </div>
+        <div class="a-stat-lbl">Avg ms</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--cyan)">
+          {{ api_stats.min_response }}
+        </div>
+        <div class="a-stat-lbl">Min ms</div>
+      </div>
+      <div class="a-stat">
+        <div class="a-stat-val" style="color:var(--red)">
+          {{ api_stats.max_response }}
+        </div>
+        <div class="a-stat-lbl">Max ms</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Date Filter ────────────────────────────────────────── -->
+  <div class="filter-bar">
+    <span style="font-size:.85rem;font-weight:600">📅 Filter:</span>
+    <label>From</label>
+    <input type="date" id="dateFrom" value="{{ date_from }}" max="{{ today }}">
+    <span style="color:var(--border)">→</span>
+    <label>To</label>
+    <input type="date" id="dateTo"   value="{{ date_to }}"   max="{{ today }}">
+    <button class="btn btn-primary btn-sm" onclick="applyFilter()">Apply</button>
+    <button class="btn btn-ghost btn-sm"   onclick="applyFilter(true)">All Time</button>
+  </div>
+
+  <!-- ── Charts ─────────────────────────────────────────────── -->
+  {% if charts %}
+  <div class="charts-grid">
+    {% if charts.api_status_pie %}
+    <div class="chart-card">
+      <div class="chart-title">🍩 Status Distribution</div>
+      <div class="chart-body" id="chartApiStatus"></div>
+    </div>
+    {% endif %}
+    {% if charts.response_hist %}
+    <div class="chart-card">
+      <div class="chart-title">⚡ Response Time Distribution</div>
+      <div class="chart-body" id="chartRespHist"></div>
+    </div>
+    {% endif %}
+    {% if charts.activity_timeline %}
+    <div class="chart-card" style="grid-column:span 2">
+      <div class="chart-title">📊 Activity Timeline</div>
+      <div class="chart-body" id="chartTimeline"></div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- ── Activity Table ─────────────────────────────────────── -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">
+        📋 All API Activity Logs
+        <span class="row-count" id="rowCountBadge">{{ total_rows }} records</span>
+      </div>
+      <div class="controls">
+        <input class="table-search" type="text" id="actSearch"
+               placeholder="🔍 Search loan, status..." onkeyup="filterAct()">
+        {% if detected.status %}
+        <select class="col-filter" id="statusFilter" onchange="filterAct()">
+          <option value="">All Status</option>
+          <option value="success">✅ Success</option>
+          <option value="fail">❌ Failed</option>
+        </select>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if records %}
+    <div style="overflow-x:auto;max-height:600px;overflow-y:auto">
+      <table class="act-table" id="actTable">
+        <thead>
+  <tr>
+    <th>#</th>
+    {% if detected.created_at %}<th>📅 Timestamp</th>{% endif %}
+    {% if detected.status     %}<th>Status</th>{% endif %}
+    {% if detected.loan_no    %}<th>Loan ID</th>{% endif %}
+    {% if detected.user       %}<th>Hit By</th>{% endif %}
+    {% if detected.api_url    %}<th>API URL</th>{% endif %}
+    {% if detected.response_time %}<th>Response (ms)</th>{% endif %}
+    {% if detected.error_msg  %}<th>Message</th>{% endif %}
+    {% for col in columns %}
+      {% if col not in [detected.vendor, detected.api_name, detected.api_url,
+                        detected.request_id, detected.created_at,
+                        detected.loan_no, detected.status,
+                        detected.response_time, detected.user,
+                        detected.error_msg] %}
+      <th>{{ col }}</th>
+      {% endif %}
+    {% endfor %}
+  </tr>
+</thead>
+<tbody id="actBody">
+  {% for row in records[:500] %}
+  <tr>
+    <td style="color:var(--muted)">{{ loop.index }}</td>
+
+    {% if detected.created_at %}
+    <td style="white-space:nowrap;font-size:.78rem;color:var(--muted)">
+      {{ row.get(detected.created_at, '') }}
+    </td>
+    {% endif %}
+
+    {% if detected.status %}
+    {% set sv = row.get(detected.status, '')|string|lower %}
+    <td>
+      {% if sv == 'success' or 'success' in sv or sv == 'true' or sv == '1' or sv == 'ok' or '200' in sv %}
+        <span class="badge badge-success">✅ Success</span>
+      {% elif sv == 'fail' or 'fail' in sv or sv == 'false' or sv == '0' or 'error' in sv %}
+        <span class="badge badge-danger">❌ Failed</span>
+      {% elif sv == 'pending' or 'pending' in sv %}
+        <span class="badge badge-warn">⏳ Pending</span>
+      {% elif sv %}
+        <span class="badge badge-info">{{ row.get(detected.status, '') }}</span>
+      {% else %}—{% endif %}
+    </td>
+    {% endif %}
+
+    {% if detected.loan_no %}
+    <td>
+      {% set ln = row.get(detected.loan_no, '') %}
+      {% if ln and ln|string != '' and ln|string != 'nan' %}
+        <span class="loan-chip">{{ ln }}</span>
+      {% else %}
+        <span style="color:var(--muted);font-size:.75rem">Empty</span>
+      {% endif %}
+    </td>
+    {% endif %}
+
+    {% if detected.user %}
+    <td>
+      {% set uv = row.get(detected.user, '') %}
+      {% if uv and uv|string != '' and uv|string != 'nan' %}
+        <span class="badge badge-info">👤 {{ uv }}</span>
+      {% else %}—{% endif %}
+    </td>
+    {% endif %}
+
+    {% if detected.api_url %}
+    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis">
+      {% set url = row.get(detected.api_url, '') %}
+      {% if url %}
+        <a href="{{ url }}" target="_blank"
+           style="color:var(--cyan);font-size:.76rem;font-family:monospace;
+                  text-decoration:none;"
+           title="{{ url }}">
+          🔗 {{ url[:40] }}{% if url|length > 40 %}…{% endif %}
+        </a>
+      {% else %}—{% endif %}
+    </td>
+    {% endif %}
+
+    {% if detected.response_time %}
+    {% set rt = row.get(detected.response_time, 0)|float %}
+    <td class="{% if rt < 500 %}resp-fast{% elif rt < 2000 %}resp-med{% else %}resp-slow{% endif %}">
+      <strong>{{ rt|int }}</strong> ms
+    </td>
+    {% endif %}
+
+    {% if detected.error_msg %}
+    <td style="max-width:200px;color:var(--muted);font-size:.77rem"
+        title="{{ row.get(detected.error_msg, '') }}">
+      {{ (row.get(detected.error_msg, '') or '')[:60] }}
+      {% if (row.get(detected.error_msg, '') or '')|length > 60 %}…{% endif %}
+    </td>
+    {% endif %}
+
+    {% for col in columns %}
+      {% if col not in [detected.vendor, detected.api_name, detected.api_url,
+                        detected.request_id, detected.created_at,
+                        detected.loan_no, detected.status,
+                        detected.response_time, detected.user,
+                        detected.error_msg] %}
+      <td>{{ (row.get(col, '') or '')[:50] }}</td>
+      {% endif %}
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</tbody>
+      </table>
+    </div>
+
+    {% if records|length > 500 %}
+    <div class="pagination">
+      <span class="page-info" style="color:var(--yellow)">
+        ⚠️ Showing first 500 of {{ total_rows }} records.
+        Download Excel for full data.
+      </span>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div style="text-align:center;padding:60px;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:12px">🔍</div>
+      <div>No activity records found for this API in the selected period.</div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+const pc={responsive:true,displayModeBar:false};
+{% if charts.api_status_pie %}
+  Plotly.newPlot('chartApiStatus',{{ charts.api_status_pie|safe }}.data,
+                 {{ charts.api_status_pie|safe }}.layout,pc);
+{% endif %}
+{% if charts.response_hist %}
+  Plotly.newPlot('chartRespHist',{{ charts.response_hist|safe }}.data,
+                 {{ charts.response_hist|safe }}.layout,pc);
+{% endif %}
+{% if charts.activity_timeline %}
+  Plotly.newPlot('chartTimeline',{{ charts.activity_timeline|safe }}.data,
+                 {{ charts.activity_timeline|safe }}.layout,pc);
+{% endif %}
+
+function applyFilter(showAll=false){
+  const df=document.getElementById('dateFrom').value;
+  const dt=document.getElementById('dateTo').value;
+  let url=`/api-logs/vendor/{{ vendor_name|urlencode }}/api/{{ api_name|urlencode }}?`;
+  url += showAll ? 'show_all=1' : `date_from=${df}&date_to=${dt}`;
+  window.location.href=url;
+}
+
+// ── Client-side filter ───────────────────────────────────────────
+function filterAct(){
+  const q  = (document.getElementById('actSearch').value||'').toLowerCase();
+  const sf = (document.getElementById('statusFilter')?.value||'').toLowerCase();
+  let count = 0;
+
+  document.querySelectorAll('#actBody tr').forEach(r=>{
+    const text = r.textContent.toLowerCase();
+    const matchQ  = !q  || text.includes(q);
+    const matchSf = !sf ||
+      (sf==='success' && (text.includes('success')||text.includes('✅'))) ||
+      (sf==='fail'    && (text.includes('failed') ||text.includes('❌')));
+
+    const show = matchQ && matchSf;
+    r.style.display = show ? '' : 'none';
+    if(show) count++;
+  });
+
+  const badge = document.getElementById('rowCountBadge');
+  if(badge) badge.textContent = `${count} records${q||sf?' (filtered)':''}`;
+}
+</script>
+</body>
+</html>

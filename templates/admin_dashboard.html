@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Intelligence</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+
+    body {
+      background: #0f1117;
+      color: #e8edf5;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: #161b27;
+      border-right: 1px solid #1e2536;
+      width: 260px;
+      min-height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transition: transform .3s ease;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid #1e2536;
+    }
+
+    .sidebar-logo h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sidebar-logo p {
+      font-size: .72rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .nav-section {
+      padding: 16px 12px 4px;
+      font-size: .65rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      margin: 2px 8px;
+      border-radius: 8px;
+      font-size: .85rem;
+      color: #94a3b8;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: rgba(59,130,246,.15);
+      color: #60a5fa;
+    }
+
+    .dept-badge {
+      font-size: .62rem;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    /* ── Main ── */
+    .main {
+      margin-left: 260px;
+      padding: 32px;
+      min-height: 100vh;
+    }
+
+    /* ── Cards ── */
+    .glass-card {
+      background: rgba(22,27,39,.8);
+      border: 1px solid #1e2536;
+      border-radius: 14px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      transition: border-color .2s, transform .2s;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59,130,246,.4);
+      transform: translateY(-2px);
+    }
+
+    .stat-card {
+      background: rgba(22,27,39,.8);
+      border: 1px solid #1e2536;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-card .label {
+      font-size: .78rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    /* ── Report link cards ── */
+    .report-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15,17,23,.6);
+      border: 1px solid #1e2536;
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: .85rem;
+      font-weight: 500;
+      transition: all .2s;
+    }
+
+    .report-card:hover {
+      background: rgba(59,130,246,.1);
+      border-color: rgba(59,130,246,.4);
+      color: #60a5fa;
+      transform: translateX(4px);
+    }
+
+    .report-card .icon {
+      font-size: 1.2rem;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    /* ── Dept colour themes ── */
+    .dept-collection  { background: rgba(59,130,246,.15);  }
+    .dept-two_wheeler { background: rgba(168,85,247,.15);  }
+    .dept-msme        { background: rgba(34,197,94,.15);   }
+    .dept-api_logs    { background: rgba(6,182,212,.15);   }
+
+    .dept-collection .icon   { background: rgba(59,130,246,.2);  }
+    .dept-two_wheeler .icon  { background: rgba(168,85,247,.2);  }
+    .dept-msme .icon         { background: rgba(34,197,94,.2);   }
+    .dept-api_logs .icon     { background: rgba(6,182,212,.2);   }
+
+    /* dept header badge colours */
+    .badge-collection  { background: rgba(59,130,246,.2);  color: #60a5fa;  }
+    .badge-two_wheeler { background: rgba(168,85,247,.2);  color: #c084fc;  }
+    .badge-msme        { background: rgba(34,197,94,.2);   color: #4ade80;  }
+    .badge-admin       { background: rgba(245,158,11,.2);  color: #fbbf24;  }
+    .badge-api         { background: rgba(6,182,212,.2);   color: #22d3ee;  }
+
+    /* ── Top bar ── */
+    .topbar {
+      background: rgba(22,27,39,.95);
+      border-bottom: 1px solid #1e2536;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    /* ── API Logs Featured Card ── */
+    .api-featured-card {
+      background: linear-gradient(135deg, rgba(6,182,212,.08) 0%, rgba(59,130,246,.12) 50%, rgba(139,92,246,.08) 100%);
+      border: 1px solid rgba(6,182,212,.3);
+      border-radius: 14px;
+      padding: 28px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: all .25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .api-featured-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6, #8b5cf6);
+    }
+
+    .api-featured-card:hover {
+      border-color: rgba(6,182,212,.5);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(6,182,212,.12);
+    }
+
+    .api-featured-inner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .api-featured-icon {
+      width: 60px; height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(6,182,212,.3);
+    }
+
+    .api-featured-info { flex: 1; min-width: 220px; }
+
+    .api-featured-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+
+    .api-featured-desc {
+      font-size: .82rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .api-featured-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .api-feat-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: .7rem;
+      font-weight: 600;
+    }
+
+    .api-featured-arrow {
+      font-size: 2rem;
+      color: rgba(6,182,212,.4);
+      flex-shrink: 0;
+      transition: all .2s;
+    }
+
+    .api-featured-card:hover .api-featured-arrow {
+      color: #06b6d4;
+      transform: translateX(6px);
+    }
+
+    /* API Quick Action Cards */
+    .api-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .api-quick-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15,17,23,.6);
+      border: 1px solid #1e2536;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-decoration: none;
+      color: #cbd5e1;
+      font-size: .82rem;
+      font-weight: 500;
+      transition: all .2s;
+    }
+
+    .api-quick-card:hover {
+      background: rgba(6,182,212,.1);
+      border-color: rgba(6,182,212,.4);
+      color: #22d3ee;
+      transform: translateX(4px);
+    }
+
+    .api-quick-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Pulse dot for live indicator */
+    .pulse-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,.4); }
+      50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+    }
+
+    /* ── Mobile ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      width: 22px; height: 2px;
+      background: #94a3b8;
+      border-radius: 2px;
+      transition: .3s;
+    }
+
+    @media(max-width: 768px) {
+      .sidebar  { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main     { margin-left: 0; padding: 16px; }
+      .topbar   { padding: 12px 16px; }
+      .hamburger { display: flex; }
+      .overlay  {
+        display: none;
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 40;
+      }
+      .overlay.show { display: block; }
+      .api-featured-card { padding: 20px; }
+      .api-quick-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Mobile overlay -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-logo">
+    <h1>⚡ Intelligence</h1>
+    <p>Admin Control Panel</p>
+  </div>
+
+  <!-- Admin info -->
+  <div style="padding:16px 20px; border-bottom:1px solid #1e2536;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:38px;height:38px;border-radius:50%;
+                  background:linear-gradient(135deg,#f59e0b,#fbbf24);
+                  display:flex;align-items:center;justify-content:center;
+                  font-weight:700;font-size:.95rem;color:#0f1117;">
+        {{ employee_name[0] | upper }}
+      </div>
+      <div>
+        <p style="font-size:.82rem;font-weight:600;color:#e2e8f0;">{{ employee_name }}</p>
+        <p style="font-size:.7rem;color:#64748b;">{{ designation }}</p>
+      </div>
+    </div>
+    <div style="margin-top:10px;">
+      <span class="dept-badge badge-admin">👑 IT Admin</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav style="flex:1;overflow-y:auto;padding-bottom:16px;">
+
+    <p class="nav-section">Overview</p>
+    <a href="#overview"    class="nav-item active" onclick="showSection('overview',   this)">🏠 Dashboard Overview</a>
+    <a href="#all-reports" class="nav-item"         onclick="showSection('all-reports', this)">📋 All Reports</a>
+
+    <!-- ── API Logs nav link ── -->
+    <p class="nav-section">API Monitoring</p>
+    <a href="#api-logs" class="nav-item" onclick="showSection('api-logs', this)">
+      🔌 API Logs Dashboard
+      <span class="dept-badge badge-api" style="display:flex;align-items:center;gap:4px;">
+        <span class="pulse-dot" style="width:5px;height:5px;"></span> LIVE
+      </span>
+    </a>
+    <a href="/api-logs" class="nav-item">
+      📡 Open Full Dashboard
+      <span class="dept-badge badge-api">→</span>
+    </a>
+
+    <p class="nav-section">Collection</p>
+    {% if department_reports.collection %}
+      {% for rkey, rdata in department_reports.collection.items() %}
+      <a href="{{ rdata.url }}" class="nav-item" target="_self">
+        {{ rdata.name }}
+        <span class="dept-badge badge-collection">COL</span>
+      </a>
+      {% endfor %}
+    {% endif %}
+
+    <p class="nav-section">Two Wheeler</p>
+    {% if department_reports.two_wheeler %}
+      {% for rkey, rdata in department_reports.two_wheeler.items() %}
+      <a href="{{ rdata.url }}" class="nav-item" target="_self">
+        {{ rdata.name }}
+        <span class="dept-badge badge-two_wheeler">2W</span>
+      </a>
+      {% endfor %}
+    {% endif %}
+
+    <p class="nav-section">MSME</p>
+    {% if department_reports.msme %}
+      {% for rkey, rdata in department_reports.msme.items() %}
+      <a href="{{ rdata.url }}" class="nav-item" target="_self">
+        {{ rdata.name }}
+        <span class="dept-badge badge-msme">MSME</span>
+      </a>
+      {% endfor %}
+    {% endif %}
+
+  </nav>
+
+  <!-- Logout -->
+  <div style="padding:16px;border-top:1px solid #1e2536;">
+    <a href="/logout" class="nav-item" style="color:#ef4444;">
+      🚪 Logout
+    </a>
+  </div>
+
+</aside>
+
+<!-- ══ MAIN ═════════════════════════════════════════════════════ -->
+<div style="margin-left:260px;" id="mainWrap">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div>
+        <h2 style="font-size:1rem;font-weight:600;color:#e2e8f0;">Admin Dashboard</h2>
+        <p style="font-size:.72rem;color:#64748b;">
+          Welcome back, {{ employee_name }} &nbsp;|&nbsp;
+          <span style="color:#fbbf24;">👑 IT Administrator</span>
+        </p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:.75rem;color:#64748b;" id="liveClock"></span>
+      <a href="/logout"
+         style="padding:6px 14px;border-radius:8px;font-size:.8rem;font-weight:600;
+                background:rgba(239,68,68,.15);color:#ef4444;
+                border:1px solid rgba(239,68,68,.3);text-decoration:none;
+                transition:all .2s;"
+         onmouseover="this.style.background='rgba(239,68,68,.3)'"
+         onmouseout="this.style.background='rgba(239,68,68,.15)'">
+        Logout
+      </a>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!--  SECTION: Overview                                        -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="section-overview" class="main">
+
+    <!-- Welcome banner -->
+    <div class="glass-card" style="
+          background:linear-gradient(135deg,rgba(59,130,246,.15),rgba(245,158,11,.08));
+          border-color:rgba(59,130,246,.3); margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="width:56px;height:56px;border-radius:50%;
+                    background:linear-gradient(135deg,#f59e0b,#fbbf24);
+                    display:flex;align-items:center;justify-content:center;
+                    font-size:1.6rem;font-weight:700;color:#0f1117;flex-shrink:0;">
+          {{ employee_name[0] | upper }}
+        </div>
+        <div>
+          <h1 style="font-size:1.4rem;font-weight:700;color:#e2e8f0;">
+            Welcome, {{ employee_name }}! 👑
+          </h1>
+          <p style="color:#94a3b8;font-size:.88rem;margin-top:4px;">
+            {{ designation }} &nbsp;·&nbsp; IT Administrator &nbsp;·&nbsp;
+            Full access to all departments
+          </p>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <p style="font-size:.75rem;color:#64748b;">Employee Code</p>
+          <p style="font-size:1rem;font-weight:600;color:#60a5fa;">{{ employee_code }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    {% set total_reports =
+        (department_reports.collection | length) +
+        (department_reports.two_wheeler | length) +
+        (department_reports.msme | length) %}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px;">
+      <div class="stat-card">
+        <div class="value">{{ total_reports }}</div>
+        <div class="label">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">{{ department_reports.collection | length }}</div>
+        <div class="label">Collection Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">{{ department_reports.two_wheeler | length }}</div>
+        <div class="label">Two Wheeler Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">{{ department_reports.msme | length }}</div>
+        <div class="label">MSME Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="value">3</div>
+        <div class="label">Departments</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(6,182,212,.3);">
+        <div class="value" style="background:linear-gradient(135deg,#06b6d4,#22d3ee);
+             -webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+          🔌
+        </div>
+        <div class="label">
+          <span class="pulse-dot" style="vertical-align:middle;margin-right:4px;"></span>
+          API Monitor Live
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!--  🔌 API LOGS — FEATURED SECTION                         -->
+    <!-- ════════════════════════════════════════════════════════ -->
+    <div style="margin-bottom:28px;">
+
+      <!-- Section header -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="width:10px;height:10px;border-radius:50%;
+                     background:linear-gradient(135deg,#06b6d4,#3b82f6);"></span>
+        <span style="font-size:.95rem;font-weight:700;color:#e2e8f0;">
+          🔌 API Monitoring
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;
+                     background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+                     border-radius:20px;padding:3px 10px;font-size:.68rem;
+                     font-weight:600;color:#4ade80;">
+          <span class="pulse-dot" style="width:6px;height:6px;"></span> LIVE
+        </span>
+        <div style="flex:1;height:1px;background:#1e2536;margin-left:8px;"></div>
+      </div>
+
+      <!-- Main featured card -->
+      <a href="/api-logs" class="api-featured-card">
+        <div class="api-featured-inner">
+          <div class="api-featured-icon">🔌</div>
+          <div class="api-featured-info">
+            <div class="api-featured-title">API Logs Activity Analysis</div>
+            <div class="api-featured-desc">
+              Real-time monitoring of all vendor API calls. Track total hits,
+              success &amp; failure rates, vendor-wise breakdown, API-level drill-down,
+              loan number tracking, response times &amp; hourly activity trends.
+            </div>
+            <div class="api-featured-badges">
+              <span class="api-feat-badge" style="background:rgba(59,130,246,.15);color:#60a5fa;">
+                📡 Total API Hits
+              </span>
+              <span class="api-feat-badge" style="background:rgba(34,197,94,.15);color:#4ade80;">
+                ✅ Success Rate
+              </span>
+              <span class="api-feat-badge" style="background:rgba(239,68,68,.15);color:#f87171;">
+                ❌ Failed Tracking
+              </span>
+              <span class="api-feat-badge" style="background:rgba(139,92,246,.15);color:#c084fc;">
+                🏢 Vendor Breakdown
+              </span>
+              <span class="api-feat-badge" style="background:rgba(6,182,212,.15);color:#22d3ee;">
+                🔧 API Drill-down
+              </span>
+              <span class="api-feat-badge" style="background:rgba(245,158,11,.15);color:#fbbf24;">
+                📋 Loan Activity
+              </span>
+            </div>
+          </div>
+          <div class="api-featured-arrow">→</div>
+        </div>
+      </a>
+
+      <!-- Quick action cards -->
+      <div class="api-quick-grid">
+        <a href="/api-logs" class="api-quick-card">
+          <div class="api-quick-icon" style="background:rgba(59,130,246,.15);">📅</div>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;">Today's Activity</div>
+            <div style="font-size:.7rem;color:#64748b;">Live API stats for today</div>
+          </div>
+        </a>
+        <a href="/api-logs?show_all=1" class="api-quick-card">
+          <div class="api-quick-icon" style="background:rgba(6,182,212,.15);">📊</div>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;">All Time History</div>
+            <div style="font-size:.7rem;color:#64748b;">Full API log data</div>
+          </div>
+        </a>
+        <a href="/download/api-logs?show_all=1" class="api-quick-card">
+          <div class="api-quick-icon" style="background:rgba(34,197,94,.15);">⬇️</div>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;">Export to Excel</div>
+            <div style="font-size:.7rem;color:#64748b;">Download full API logs</div>
+          </div>
+        </a>
+        <a href="/_api-logs-debug" target="_blank" class="api-quick-card">
+          <div class="api-quick-icon" style="background:rgba(245,158,11,.15);">🔍</div>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;">Debug / Health</div>
+            <div style="font-size:.7rem;color:#64748b;">Check CSV columns</div>
+          </div>
+        </a>
+        <a href="/api/api-logs/refresh" target="_blank" class="api-quick-card">
+          <div class="api-quick-icon" style="background:rgba(139,92,246,.15);">🔄</div>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;">Refresh Cache</div>
+            <div style="font-size:.7rem;color:#64748b;">Force reload from source</div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!--  Department report grids (existing)                      -->
+    <!-- ════════════════════════════════════════════════════════ -->
+    {% set dept_meta = {
+        'collection':  {'label':'Collection Department',  'badge':'badge-collection',  'cls':'dept-collection'},
+        'two_wheeler': {'label':'Two Wheeler Department', 'badge':'badge-two_wheeler', 'cls':'dept-two_wheeler'},
+        'msme':        {'label':'MSME Department',        'badge':'badge-msme',        'cls':'dept-msme'},
+    } %}
+
+    {% for dept_key, reports in department_reports.items() %}
+    {% set meta = dept_meta[dept_key] %}
+    <div class="glass-card" style="margin-bottom:20px;">
+
+      <!-- Dept header -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <span class="dept-badge {{ meta.badge }}"
+              style="font-size:.75rem;padding:4px 12px;">
+          {{ meta.label }}
+        </span>
+        <span style="font-size:.78rem;color:#475569;">
+          {{ reports | length }} report(s)
+        </span>
+      </div>
+
+      <!-- Report cards grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+        {% for rkey, rdata in reports.items() %}
+        <a href="{{ rdata.url }}" class="report-card {{ meta.cls }}">
+          <div class="icon">{{ rdata.name.split(' ')[0] }}</div>
+          <span>{{ rdata.name.split(' ', 1)[1] if ' ' in rdata.name else rdata.name }}</span>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+        {% endfor %}
+      </div>
+
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!--  SECTION: API Logs (standalone view within admin)         -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="section-api-logs" class="main" style="display:none;">
+
+    <!-- Page Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;
+                margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h2 style="font-size:1.3rem;font-weight:700;color:#e2e8f0;
+                   display:flex;align-items:center;gap:10px;">
+          🔌 API Logs Activity Analysis
+          <span style="display:inline-flex;align-items:center;gap:5px;
+                       background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+                       border-radius:20px;padding:3px 10px;font-size:.68rem;
+                       font-weight:600;color:#4ade80;">
+            <span class="pulse-dot" style="width:5px;height:5px;"></span> LIVE
+          </span>
+        </h2>
+        <p style="font-size:.82rem;color:#64748b;margin-top:4px;">
+          Monitor all vendor API calls, track success rates, and drill down into activity
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/api-logs"
+           style="padding:8px 18px;border-radius:8px;font-size:.82rem;font-weight:600;
+                  background:linear-gradient(135deg,#06b6d4,#3b82f6);color:#fff;
+                  text-decoration:none;transition:all .2s;
+                  box-shadow:0 4px 14px rgba(6,182,212,.25);"
+           onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(6,182,212,.35)'"
+           onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 14px rgba(6,182,212,.25)'">
+          📡 Open Full Dashboard →
+        </a>
+        <a href="/download/api-logs?show_all=1"
+           style="padding:8px 18px;border-radius:8px;font-size:.82rem;font-weight:600;
+                  background:rgba(34,197,94,.15);color:#4ade80;
+                  border:1px solid rgba(34,197,94,.3);text-decoration:none;
+                  transition:all .2s;"
+           onmouseover="this.style.background='rgba(34,197,94,.25)'"
+           onmouseout="this.style.background='rgba(34,197,94,.15)'">
+          ⬇️ Export All Logs
+        </a>
+      </div>
+    </div>
+
+    <!-- Info Cards Row -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+                gap:16px;margin-bottom:24px;">
+
+      <div class="glass-card" style="text-align:center;padding:20px;
+                border-color:rgba(59,130,246,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">📡</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#60a5fa;">Total Hits</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px;">
+          All API calls in selected period
+        </div>
+        <a href="/api-logs" style="display:inline-block;margin-top:10px;
+                   padding:5px 14px;border-radius:6px;font-size:.75rem;font-weight:600;
+                   background:rgba(59,130,246,.15);color:#60a5fa;
+                   border:1px solid rgba(59,130,246,.25);text-decoration:none;">
+          View →
+        </a>
+      </div>
+
+      <div class="glass-card" style="text-align:center;padding:20px;
+                border-color:rgba(34,197,94,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">✅</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#4ade80;">Success</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px;">
+          Successful API responses
+        </div>
+        <a href="/api-logs" style="display:inline-block;margin-top:10px;
+                   padding:5px 14px;border-radius:6px;font-size:.75rem;font-weight:600;
+                   background:rgba(34,197,94,.15);color:#4ade80;
+                   border:1px solid rgba(34,197,94,.25);text-decoration:none;">
+          View →
+        </a>
+      </div>
+
+      <div class="glass-card" style="text-align:center;padding:20px;
+                border-color:rgba(239,68,68,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">❌</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#f87171;">Failed</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px;">
+          Failed / error API calls
+        </div>
+        <a href="/api-logs" style="display:inline-block;margin-top:10px;
+                   padding:5px 14px;border-radius:6px;font-size:.75rem;font-weight:600;
+                   background:rgba(239,68,68,.15);color:#f87171;
+                   border:1px solid rgba(239,68,68,.25);text-decoration:none;">
+          View →
+        </a>
+      </div>
+
+      <div class="glass-card" style="text-align:center;padding:20px;
+                border-color:rgba(139,92,246,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">🏢</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#c084fc;">Vendors</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px;">
+          Active API vendor partners
+        </div>
+        <a href="/api-logs" style="display:inline-block;margin-top:10px;
+                   padding:5px 14px;border-radius:6px;font-size:.75rem;font-weight:600;
+                   background:rgba(139,92,246,.15);color:#c084fc;
+                   border:1px solid rgba(139,92,246,.25);text-decoration:none;">
+          View →
+        </a>
+      </div>
+
+      <div class="glass-card" style="text-align:center;padding:20px;
+                border-color:rgba(6,182,212,.3);">
+        <div style="font-size:2rem;margin-bottom:6px;">🔧</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#22d3ee;">APIs Running</div>
+        <div style="font-size:.78rem;color:#64748b;margin-top:4px;">
+          Unique API endpoints active
+        </div>
+        <a href="/api-logs" style="display:inline-block;margin-top:10px;
+                   padding:5px 14px;border-radius:6px;font-size:.75rem;font-weight:600;
+                   background:rgba(6,182,212,.15);color:#22d3ee;
+                   border:1px solid rgba(6,182,212,.25);text-decoration:none;">
+          View →
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Dashboard Flow Explanation -->
+    <div class="glass-card" style="margin-bottom:24px;
+              border-color:rgba(6,182,212,.2);
+              background:linear-gradient(135deg,rgba(6,182,212,.05),rgba(59,130,246,.05));">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="font-size:1.1rem;">🗺️</span>
+        <span style="font-size:.95rem;font-weight:700;color:#e2e8f0;">
+          Dashboard Navigation Flow
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+                  font-size:.82rem;color:#94a3b8;">
+
+        <!-- Step 1 -->
+        <div style="background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+                    border-radius:10px;padding:12px 16px;text-align:center;min-width:140px;">
+          <div style="font-size:1.2rem;margin-bottom:4px;">📡</div>
+          <div style="font-weight:600;color:#60a5fa;font-size:.8rem;">Summary View</div>
+          <div style="font-size:.68rem;color:#64748b;margin-top:2px;">
+            Total Hits, Success, Failed,<br>Vendors, APIs Running
+          </div>
+        </div>
+
+        <span style="font-size:1.3rem;color:#3b82f6;">→</span>
+
+        <!-- Step 2 -->
+        <div style="background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);
+                    border-radius:10px;padding:12px 16px;text-align:center;min-width:140px;">
+          <div style="font-size:1.2rem;margin-bottom:4px;">🏢</div>
+          <div style="font-weight:600;color:#c084fc;font-size:.8rem;">Vendor List</div>
+          <div style="font-size:.68rem;color:#64748b;margin-top:2px;">
+            Per-vendor hits, success,<br>failure, API count
+          </div>
+        </div>
+
+        <span style="font-size:1.3rem;color:#8b5cf6;">→</span>
+
+        <!-- Step 3 -->
+        <div style="background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.25);
+                    border-radius:10px;padding:12px 16px;text-align:center;min-width:140px;">
+          <div style="font-size:1.2rem;margin-bottom:4px;">🔧</div>
+          <div style="font-weight:600;color:#22d3ee;font-size:.8rem;">Vendor APIs</div>
+          <div style="font-size:.68rem;color:#64748b;margin-top:2px;">
+            API list of selected vendor,<br>hit counts, success rate
+          </div>
+        </div>
+
+        <span style="font-size:1.3rem;color:#06b6d4;">→</span>
+
+        <!-- Step 4 -->
+        <div style="background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.25);
+                    border-radius:10px;padding:12px 16px;text-align:center;min-width:140px;">
+          <div style="font-size:1.2rem;margin-bottom:4px;">📋</div>
+          <div style="font-weight:600;color:#4ade80;font-size:.8rem;">API Activity</div>
+          <div style="font-size:.68rem;color:#64748b;margin-top:2px;">
+            Every call: status, loan no,<br>response time, errors
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="glass-card" style="margin-bottom:24px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="font-size:1rem;">⚡</span>
+        <span style="font-size:.92rem;font-weight:700;color:#e2e8f0;">Quick Actions</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;">
+
+        <a href="/api-logs" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(59,130,246,.2);">📅</div>
+          <div>
+            <div style="font-weight:600;">Today's API Activity</div>
+            <div style="font-size:.72rem;color:#64748b;">View today's API calls</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+        <a href="/api-logs?show_all=1" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(6,182,212,.2);">📊</div>
+          <div>
+            <div style="font-weight:600;">All Time History</div>
+            <div style="font-size:.72rem;color:#64748b;">Full historical data</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+        <a href="/download/api-logs?show_all=1" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(34,197,94,.2);">⬇️</div>
+          <div>
+            <div style="font-weight:600;">Export Excel</div>
+            <div style="font-size:.72rem;color:#64748b;">Download full API logs</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+        <a href="/_api-logs-debug" target="_blank" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(245,158,11,.2);">🔍</div>
+          <div>
+            <div style="font-weight:600;">Debug Info</div>
+            <div style="font-size:.72rem;color:#64748b;">Column detection & sample</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+        <a href="/api/api-logs/refresh" target="_blank" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(139,92,246,.2);">🔄</div>
+          <div>
+            <div style="font-weight:600;">Refresh Cache</div>
+            <div style="font-size:.72rem;color:#64748b;">Force reload from CSV</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+        <a href="/_health" target="_blank" class="report-card dept-api_logs">
+          <div class="icon" style="background:rgba(34,197,94,.2);">💚</div>
+          <div>
+            <div style="font-weight:600;">System Health</div>
+            <div style="font-size:.72rem;color:#64748b;">Server & cache status</div>
+          </div>
+          <span style="margin-left:auto;font-size:1rem;opacity:.5;">→</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Features List -->
+    <div class="glass-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <span style="font-size:1rem;">📌</span>
+        <span style="font-size:.92rem;font-weight:700;color:#e2e8f0;">
+          API Dashboard Features
+        </span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">📡</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Real-time Summary</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Total API hits, success count, failure count, success rate percentage
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">🏢</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Vendor Breakdown</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Per-vendor stats — hits, success, failed, API count, avg response time
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">🔧</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">API Drill-down</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Click into any vendor → see all their APIs → click API → see every call
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">📋</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Activity Logs</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Every API call detail — status, loan no, response time, error messages
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">📅</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Date Filtering</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Defaults to today. Date range picker, "Show All", yesterday quick filter
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">⬇️</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Excel Export</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Download API logs as multi-sheet Excel — raw logs, summary, vendor stats
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">📊</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Charts & Visualizations</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Plotly charts — vendor pie, success/fail bar, hourly trends, response histograms
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;
+                    border-radius:8px;background:rgba(15,17,23,.5);">
+          <span style="font-size:1.1rem;flex-shrink:0;">🔍</span>
+          <div>
+            <div style="font-weight:600;font-size:.83rem;color:#e2e8f0;">Auto Column Detection</div>
+            <div style="font-size:.73rem;color:#64748b;margin-top:2px;">
+              Automatically detects vendor, status, loan, date, response columns from CSV
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!--  SECTION: All Reports (flat list)                         -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <div id="section-all-reports" class="main" style="display:none;">
+
+    <div style="margin-bottom:24px;">
+      <h2 style="font-size:1.3rem;font-weight:700;color:#e2e8f0;">📋 All Reports</h2>
+      <p style="font-size:.82rem;color:#64748b;margin-top:4px;">
+        Complete list across all departments
+      </p>
+    </div>
+
+    <div class="glass-card">
+      <table style="width:100%;border-collapse:collapse;font-size:.83rem;">
+        <thead>
+          <tr style="border-bottom:1px solid #1e2536;">
+            <th style="padding:10px 14px;text-align:left;color:#64748b;font-weight:600;">#</th>
+            <th style="padding:10px 14px;text-align:left;color:#64748b;font-weight:600;">Report</th>
+            <th style="padding:10px 14px;text-align:left;color:#64748b;font-weight:600;">Department</th>
+            <th style="padding:10px 14px;text-align:left;color:#64748b;font-weight:600;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- API Logs row at top -->
+          <tr style="border-bottom:1px solid #0f1117;background:rgba(6,182,212,.04);"
+              onmouseover="this.style.background='rgba(6,182,212,.08)'"
+              onmouseout="this.style.background='rgba(6,182,212,.04)'">
+            <td style="padding:12px 14px;color:#475569;">★</td>
+            <td style="padding:12px 14px;color:#22d3ee;font-weight:600;">
+              🔌 API Logs Activity Analysis
+            </td>
+            <td style="padding:12px 14px;">
+              <span class="dept-badge badge-api" style="display:inline-flex;align-items:center;gap:4px;">
+                <span class="pulse-dot" style="width:4px;height:4px;"></span> API Monitor
+              </span>
+            </td>
+            <td style="padding:12px 14px;">
+              <a href="/api-logs"
+                 style="padding:5px 14px;border-radius:6px;font-size:.78rem;font-weight:600;
+                        background:rgba(6,182,212,.15);color:#22d3ee;
+                        border:1px solid rgba(6,182,212,.3);text-decoration:none;">
+                Open →
+              </a>
+            </td>
+          </tr>
+
+          {% set ns = namespace(n=1) %}
+          {% for dept_key, reports in department_reports.items() %}
+            {% set meta = dept_meta[dept_key] %}
+            {% for rkey, rdata in reports.items() %}
+            <tr style="border-bottom:1px solid #0f1117;transition:background .15s;"
+                onmouseover="this.style.background='rgba(59,130,246,.05)'"
+                onmouseout="this.style.background='transparent'">
+              <td style="padding:12px 14px;color:#475569;">{{ ns.n }}</td>
+              <td style="padding:12px 14px;color:#cbd5e1;font-weight:500;">{{ rdata.name }}</td>
+              <td style="padding:12px 14px;">
+                <span class="dept-badge {{ meta.badge }}">{{ meta.label }}</span>
+              </td>
+              <td style="padding:12px 14px;">
+                <a href="{{ rdata.url }}"
+                   style="padding:5px 14px;border-radius:6px;font-size:.78rem;font-weight:600;
+                          background:rgba(59,130,246,.15);color:#60a5fa;
+                          border:1px solid rgba(59,130,246,.3);text-decoration:none;">
+                  Open →
+                </a>
+              </td>
+            </tr>
+            {% set ns.n = ns.n + 1 %}
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div><!-- /mainWrap -->
+
+<script>
+  /* ── Clock ── */
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('liveClock').textContent =
+      now.toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' });
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  /* ── Section switcher ── */
+  function showSection(id, linkEl) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+    const target = document.getElementById('section-' + id);
+    if (target) target.style.display = 'block';
+
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (linkEl) linkEl.classList.add('active');
+
+    // Close mobile sidebar after navigation
+    if (window.innerWidth <= 768) closeSidebar();
+  }
+
+  /* ── Mobile sidebar ── */
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  }
+
+  /* ── Responsive main margin ── */
+  function handleResize() {
+    const wrap = document.getElementById('mainWrap');
+    if (wrap) wrap.style.marginLeft = window.innerWidth <= 768 ? '0' : '260px';
+  }
+  window.addEventListener('resize', handleResize);
+  handleResize();
+</script>
+</body>
+</html>

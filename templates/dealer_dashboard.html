@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏍️ Dealer Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+        :root {
+            --bg: #060b1a; --bg2: #0c1428; --card: #101a30; --card2: #141f38;
+            --border: rgba(255,255,255,0.06); --border2: rgba(255,255,255,0.1);
+            --blue: #4361ee; --cyan: #00d4ff; --green: #00e396; --orange: #ff6b35;
+            --purple: #7c3aed; --pink: #f72585; --yellow: #ffd60a; --red: #ef4444;
+            --text: #f0f4ff; --text2: #8aa0bb; --text3: #4a607a;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text);
+            min-height: 100vh; overflow-x: hidden;
+        }
+        body::before {
+            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 30%, rgba(67,97,238,.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 70%, rgba(0,212,255,.05) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 50% 100%, rgba(124,58,237,.04) 0%, transparent 60%);
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg2); }
+        ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 3px; }
+
+        /* ══ HEADER ══ */
+        .top-bar {
+            position: sticky; top: 0; z-index: 200;
+            background: rgba(10,14,35,.85); backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border); padding: 0 28px; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .top-bar-left { display: flex; align-items: center; gap: 14px; }
+        .logo-box {
+            width: 44px; height: 44px; background: linear-gradient(135deg, var(--blue), var(--cyan));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; box-shadow: 0 4px 18px rgba(67,97,238,.45);
+        }
+        .brand h1 {
+            font-size: 17px; font-weight: 800; line-height: 1.1;
+            background: linear-gradient(135deg, #fff, var(--cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .brand p { font-size: 10px; color: var(--text3); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+        .top-bar-right { display: flex; align-items: center; gap: 12px; }
+        .hdr-kpi { text-align: center; padding: 6px 14px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; }
+        .hdr-kpi-val { font-size: 16px; font-weight: 800; color: var(--cyan); }
+        .hdr-kpi-lbl { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+        .live-badge { display: flex; align-items: center; gap: 6px; padding: 6px 14px; background: rgba(0,227,150,.08); border: 1px solid rgba(0,227,150,.25); border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--green); }
+        .live-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,227,150,.5); } 50% { box-shadow: 0 0 0 7px rgba(0,227,150,0); } }
+
+        .btn-back, .btn-refresh, .btn-download {
+            padding: 7px 14px; border: 1px solid var(--border2);
+            border-radius: 10px; font-size: 12px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px;
+            text-decoration: none; transition: all .25s; font-family: inherit;
+        }
+        .btn-back { background: rgba(255,255,255,.04); color: var(--text2); }
+        .btn-back:hover { background: rgba(255,255,255,.08); color: var(--text); }
+        .btn-refresh { background: rgba(67,97,238,.12); color: var(--blue); border-color: rgba(67,97,238,.3); }
+        .btn-refresh:hover { background: rgba(67,97,238,.25); }
+        .btn-download { background: rgba(0,227,150,.1); color: var(--green); border-color: rgba(0,227,150,.25); }
+        .btn-download:hover { background: rgba(0,227,150,.2); }
+
+        /* ══ PAGE ══ */
+        .page { position: relative; z-index: 1; padding: 20px 24px; }
+
+        .filter-panel {
+            background: linear-gradient(135deg, rgba(16,26,48,.95), rgba(12,20,40,.95));
+            backdrop-filter: blur(20px); border: 1px solid var(--border);
+            border-radius: 16px; padding: 18px 22px; margin-bottom: 18px;
+            box-shadow: 0 4px 30px rgba(0,0,0,.3);
+        }
+        .filter-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .filter-title { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 8px; }
+        .filter-actions { display: flex; gap: 8px; align-items: center; }
+
+        .date-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; padding: 12px; background: rgba(0,212,255,.04); border: 1px solid rgba(0,212,255,.15); border-radius: 10px; margin-bottom: 14px; }
+        .date-input-wrap { display: flex; flex-direction: column; gap: 4px; }
+        .date-input-wrap label { font-size: 9px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 1.5px; display: flex; align-items: center; gap: 5px; }
+        .date-input { padding: 8px 12px; background: rgba(255,255,255,.05); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; transition: all .2s; color-scheme: dark; }
+        .date-input:hover { border-color: var(--cyan); background: rgba(0,212,255,.05); }
+        .date-input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,.15); }
+        .date-preset-btn { padding: 8px 12px; background: rgba(67,97,238,.1); border: 1px solid rgba(67,97,238,.25); border-radius: 8px; color: var(--blue); font-size: 11px; font-weight: 600; font-family: inherit; cursor: pointer; transition: all .2s; text-transform: uppercase; letter-spacing: 0.5px; }
+        .date-preset-btn:hover { background: rgba(67,97,238,.25); }
+
+        .filter-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+        .fg-label { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+        .fg-select { width: 100%; padding: 9px 12px; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%2300d4ff' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; transition: all .25s; }
+        .fg-select:hover { border-color: var(--blue); background-color: rgba(67,97,238,.08); }
+        .fg-select:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,.12); }
+        .fg-select option { background: var(--card); color: var(--text); }
+
+        .active-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .f-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: rgba(67,97,238,.15); border: 1px solid rgba(0,212,255,.25); border-radius: 20px; font-size: 11px; font-weight: 600; color: var(--cyan); cursor: pointer; transition: all .2s; }
+        .f-tag.date-tag { background: rgba(255,214,10,.1); border-color: rgba(255,214,10,.25); color: var(--yellow); }
+        .f-tag:hover { background: rgba(239,68,68,.15); border-color: var(--red); color: var(--red); }
+
+        .btn-reset-sm { padding: 6px 14px; background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.25); border-radius: 8px; color: var(--red); font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; display: flex; align-items: center; gap: 5px; text-transform: uppercase; letter-spacing: 1px; transition: all .25s; }
+        .btn-reset-sm:hover { background: rgba(239,68,68,.25); }
+
+        /* ══ KPI GRID ══ */
+        .kpi-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 18px; }
+        .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 16px; position: relative; overflow: hidden; cursor: pointer; transition: all .35s; }
+        .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2.5px; border-radius: 16px 16px 0 0; }
+        .kpi-c1::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+        .kpi-c2::before { background: linear-gradient(90deg, var(--cyan), #06b6d4); }
+        .kpi-c3::before { background: linear-gradient(90deg, var(--green), #10b981); }
+        .kpi-c4::before { background: linear-gradient(90deg, var(--orange), #f59e0b); }
+        .kpi-c5::before { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+        .kpi-c6::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+        .kpi-c7::before { background: linear-gradient(90deg, var(--pink), var(--red)); }
+
+        .kpi-card:hover { transform: translateY(-5px); border-color: rgba(0,212,255,.2); box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+        .kpi-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 12px; }
+        .kpi-c1 .kpi-icon { background: rgba(67,97,238,.15); color: var(--blue); }
+        .kpi-c2 .kpi-icon { background: rgba(0,212,255,.15); color: var(--cyan); }
+        .kpi-c3 .kpi-icon { background: rgba(0,227,150,.15); color: var(--green); }
+        .kpi-c4 .kpi-icon { background: rgba(255,107,53,.15); color: var(--orange); }
+        .kpi-c5 .kpi-icon { background: rgba(124,58,237,.15); color: var(--purple); }
+        .kpi-c6 .kpi-icon { background: rgba(0,227,150,.15); color: var(--green); }
+        .kpi-c7 .kpi-icon { background: rgba(255,214,10,.15); color: var(--yellow); }
+
+        .kpi-lbl { font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+        .kpi-val { font-size: 26px; font-weight: 900; color: var(--text); line-height: 1; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+        .kpi-sub { font-size: 10px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+        
+        /* ══ HIERARCHY CARDS ══ */
+        .hier-section { margin-bottom: 18px; }
+        .hier-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .hier-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .hier-card { background: var(--card2); border: 1px solid var(--border); border-radius: 13px; padding: 14px; cursor: pointer; transition: all .3s; position: relative; overflow: hidden; }
+        .hier-card:hover { transform: translateY(-3px); border-color: rgba(0,212,255,.25); box-shadow: 0 8px 28px rgba(0,0,0,.3); }
+        .hier-card.active { border-color: var(--cyan); background: linear-gradient(135deg, rgba(0,212,255,.08), rgba(67,97,238,.04)); }
+        .hier-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); opacity: 0; transition: opacity .3s; }
+        .hier-card:hover::after, .hier-card.active::after { opacity: 1; }
+        .hier-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hier-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+        .hstat { text-align: center; padding: 5px; background: rgba(255,255,255,.03); border-radius: 7px; }
+        .hstat-v { font-size: 14px; font-weight: 800; color: var(--cyan); }
+        .hstat-l { font-size: 8px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ══ CHARTS ══ */
+        .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; transition: border-color .3s; margin-bottom:16px;}
+        .chart-card:hover { border-color: rgba(0,212,255,.15); }
+        .chart-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+        .chart-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+        .chart-title i { color: var(--cyan); }
+        .sec-badge { padding: 3px 10px; background: rgba(0,212,255,.1); border: 1px solid rgba(0,212,255,.2); border-radius: 20px; font-size: 10px; font-weight: 600; color: var(--cyan); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;}
+        .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;}
+        .g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px;}
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: .15; margin: 22px 0; }
+
+        /* ══ TABLE ══ */
+        .tbl-wrap { max-height: 380px; overflow-y: auto; border-radius: 10px; }
+        .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; }
+        .data-table thead th { position: sticky; top: 0; z-index: 5; background: linear-gradient(135deg, rgba(67,97,238,.2), rgba(0,212,255,.1)); backdrop-filter: blur(10px); color: var(--cyan); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        .data-table tbody tr { cursor: pointer; transition: background .2s; }
+        .data-table tbody tr:hover { background: rgba(67,97,238,.08); }
+        .data-table tbody td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,.03); color: var(--text2); font-weight: 500; }
+        .data-table tbody tr:nth-child(even) { background: rgba(255,255,255,.01); }
+        .tv { font-weight: 700; color: var(--text); }
+        .tbadge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+        .tbg { background: rgba(0,227,150,.12); color: var(--green); }
+        .tbo { background: rgba(255,107,53,.12); color: var(--orange); }
+        .tbb { background: rgba(67,97,238,.12); color: var(--blue); }
+        .tbr { background: rgba(239,68,68,.12); color: var(--red); }
+
+        /* LOADING & TOAST */
+        .overlay { position: fixed; inset: 0; background: rgba(6,11,26,.92); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 9999; transition: opacity .5s; }
+        .overlay.gone { opacity: 0; pointer-events: none; }
+        .spinner { width: 54px; height: 54px; border: 3px solid var(--border); border-top: 3px solid var(--cyan); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 14px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin-txt { color: var(--cyan); font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; text-align: center; }
+
+        #toast { position: fixed; bottom: 24px; right: 24px; z-index: 8888; padding: 12px 20px; border-radius: 12px; font-size: 13px; font-weight: 600; transform: translateY(80px); opacity: 0; transition: all .4s; }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { background: rgba(0,227,150,.15); border: 1px solid rgba(0,227,150,.3); color: var(--green); }
+        #toast.error { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.3); color: var(--red); }
+
+        @media (max-width: 1400px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+        @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } .g2, .g3, .g21 { grid-template-columns: 1fr; } .filter-grid { grid-template-columns: repeat(2, 1fr); } .hdr-kpi { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+    <div class="spin-wrap">
+        <div class="spinner"></div>
+        <div class="spin-txt">Loading Dealer Dashboard...</div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<div class="top-bar">
+    <div class="top-bar-left">
+        <div class="logo-box">🏍️</div>
+        <div class="brand">
+            <h1>Dealer Dashboard</h1>
+            <p>Loan Analytics &amp; Dealer Intelligence</p>
+        </div>
+    </div>
+
+    <div class="top-bar-right">
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrLogins">{{ kpis.total_logins | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Logins</div>
+        </div>
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrApprovals">{{ kpis.total_approvals | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Sanctions</div>
+        </div>
+        <div class="hdr-kpi">
+            <div class="hdr-kpi-val" id="hdrPunch" style="color:var(--green)">{{ kpis.punch_count | default(0) | int }}</div>
+            <div class="hdr-kpi-lbl">Punched</div>
+        </div>
+
+        <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+
+        <button class="btn-refresh" onclick="refreshData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+        <a href="/download/dealer-dashboard{% if filters %}?{% for k,v in filters.items() %}{{ k }}={{ v }}&{% endfor %}{% endif %}" class="btn-download" id="exportBtn"><i class="fas fa-download"></i> Export</a>
+        <a href="{{ back_url }}" class="btn-back"><i class="fas fa-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="page">
+
+    <div class="filter-panel">
+        <div class="filter-hdr">
+            <div class="filter-title"><i class="fas fa-filter"></i> Hierarchy &amp; Date Filters</div>
+            <div class="filter-actions">
+                <span style="font-size:11px;color:var(--text3);align-self:center;">
+                    Showing <strong style="color:var(--cyan);" id="filterRowCount">{{ total_rows }}</strong>
+                    of <strong style="color:var(--text2);">{{ original_rows }}</strong> records
+                </span>
+                <button class="btn-reset-sm" onclick="resetAll()"><i class="fas fa-undo"></i> Reset All</button>
+            </div>
+        </div>
+
+        <div class="date-row">
+            <div class="date-input-wrap">
+                <label><i class="fas fa-calendar-alt"></i> Date From</label>
+                <input type="date" id="dateFrom" class="date-input" value="{{ filters.date_from }}">
+            </div>
+            <div class="date-input-wrap">
+                <label><i class="fas fa-calendar-alt"></i> Date To</label>
+                <input type="date" id="dateTo" class="date-input" value="{{ filters.date_to }}">
+            </div>
+            <div class="date-input-wrap">
+                <label style="color:var(--text3);">Quick Range</label>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <button class="date-preset-btn" onclick="setDatePreset(7)">7D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset(30)">30D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset(90)">90D</button>
+                    <button class="date-preset-btn" onclick="setDatePreset('month')">MTD</button>
+                    <button class="date-preset-btn" onclick="setDatePreset('today')">Today</button>
+                    <button class="date-preset-btn" onclick="clearDate()">Clear</button>
+                </div>
+            </div>
+            <div class="date-input-wrap">
+                <label style="color:var(--text3);">Range Display</label>
+                <div id="dateRangeDisplay" style="font-size:11px;color:var(--text2);padding:8px 4px;font-weight:600;">All Time</div>
+            </div>
+        </div>
+
+        <div class="filter-grid">
+            <div>
+                <div class="fg-label"><i class="fas fa-user-tie"></i> Regional Manager</div>
+                <select class="fg-select" id="selRM" onchange="onChange('rm')">
+                    <option value="All">All RMs</option>
+                    {% for rm in filter_opts.rm_list | default([]) %}
+                    <option value="{{ rm }}" {% if filters.rm == rm %}selected{% endif %}>{{ rm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-user-shield"></i> Area Head</div>
+                <select class="fg-select" id="selAH" onchange="onChange('ah')">
+                    <option value="All">All Area Heads</option>
+                    {% for ah in filter_opts.ah_list | default([]) %}
+                    <option value="{{ ah }}" {% if filters.ah == ah %}selected{% endif %}>{{ ah }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-user-cog"></i> ASM</div>
+                <select class="fg-select" id="selASM" onchange="onChange('asm')">
+                    <option value="All">All ASMs</option>
+                    {% for asm in filter_opts.asm_list | default([]) %}
+                    <option value="{{ asm }}" {% if filters.asm == asm %}selected{% endif %}>{{ asm }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-users"></i> Team Leader</div>
+                <select class="fg-select" id="selTL" onchange="onChange('tl')">
+                    <option value="All">All TLs</option>
+                    {% for tl in filter_opts.tl_list | default([]) %}
+                    <option value="{{ tl }}" {% if filters.tl == tl %}selected{% endif %}>{{ tl }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-store"></i> Dealer</div>
+                <select class="fg-select" id="selDealer" onchange="onChange('dealer')">
+                    <option value="All">All Dealers</option>
+                    {% for b in filter_opts.dealer_list | default([]) %}
+                    <option value="{{ b }}" {% if filters.dealer == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-map-marker-alt"></i> State</div>
+                <select class="fg-select" id="selState" onchange="onChange('state')">
+                    <option value="All">All States</option>
+                    {% for s in filter_opts.state_list | default([]) %}
+                    <option value="{{ s }}" {% if filters.state == s %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <div class="fg-label"><i class="fas fa-box"></i> Product Type</div>
+                <select class="fg-select" id="selProduct" onchange="onChange('product')">
+                    <option value="All">All Products</option>
+                    {% for prod in filter_opts.product_list | default([]) %}
+                    <option value="{{ prod }}" {% if filters.product == prod %}selected{% endif %}>{{ prod }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="active-filters" id="activeTags"></div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-c1">
+            <div class="kpi-icon"><i class="fas fa-sign-in-alt"></i></div>
+            <div class="kpi-lbl">Total Logins</div>
+            <div class="kpi-val" id="kLogins">{{ kpis.total_logins | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-calendar-day"></i> By loan_created_at</div>
+        </div>
+        <div class="kpi-card kpi-c2">
+            <div class="kpi-icon"><i class="fas fa-stamp"></i></div>
+            <div class="kpi-lbl">Sanctions (Approval)</div>
+            <div class="kpi-val" id="kAppr">{{ kpis.total_approvals | default(0) | int }}</div>
+            <div class="kpi-sub"><i class="fas fa-thumbs-up"></i> By Approval Date</div>
+        </div>
+        <div class="kpi-card kpi-c3">
+            <div class="kpi-icon"><i class="fas fa-percentage"></i></div>
+            <div class="kpi-lbl">Sanction Rate</div>
+            <div class="kpi-val" id="kApprRate">{{ kpis.approval_rate | default(0) }}%</div>
+            <div class="kpi-sub"><i class="fas fa-chart-line"></i> Login → Sanction</div>
+        </div>
+        <div class="kpi-card kpi-c4">
+            <div class="kpi-icon"><i class="fas fa-store"></i></div>
+            <div class="kpi-lbl">Active Dealers</div>
+            <div class="kpi-val" id="kDealer">{{ kpis.total_dealers | default(0) }}</div>
+            <div class="kpi-sub"><i class="fas fa-building"></i> Unique Dealers</div>
+        </div>
+        <div class="kpi-card kpi-c5">
+            <div class="kpi-icon"><i class="fas fa-globe-asia"></i></div>
+            <div class="kpi-lbl">State Coverage</div>
+            <div class="kpi-val" id="kState">{{ kpis.total_states | default(0) }}</div>
+            <div class="kpi-sub"><i class="fas fa-map"></i> Unique States</div>
+        </div>
+        <div class="kpi-card kpi-c6">
+            <div class="kpi-icon" style="background:rgba(0,227,150,.15); color:var(--green);"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-lbl">Punch (Completed)</div>
+            <div class="kpi-val" id="kPunch" style="color:var(--green);">{{ kpis.punch_count | default(0) | int }}</div>
+            <div class="kpi-sub" style="color:var(--green);"><i class="fas fa-sync"></i> By Sync Date</div>
+        </div>
+        <div class="kpi-card kpi-c7">
+            <div class="kpi-icon" style="background:rgba(255,214,10,.15); color:var(--yellow);"><i class="fas fa-hourglass-half"></i></div>
+            <div class="kpi-lbl">Non-Punch</div>
+            <div class="kpi-val" id="kNonPunch" style="color:var(--yellow);">{{ kpis.non_punch_count | default(0) | int }}</div>
+            <div class="kpi-sub" style="color:var(--yellow);"><i class="fas fa-sync"></i> By Sync Date</div>
+        </div>
+    </div>
+
+    <div class="g21">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> Dealer Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="dealerBar" style="height:260px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-filter"></i> Conversion Funnel</div>
+                <span class="sec-badge">Pipeline</span>
+            </div>
+            <div id="funnelChart" style="height:260px;"></div>
+        </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-line"></i> Daily Trend (Logins vs Sanctions)</div>
+                <span class="sec-badge">Timeline</span>
+            </div>
+            <div id="dateTrend" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <div class="g3">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-pie"></i> State Distribution</div>
+                <span class="sec-badge">Pie</span>
+            </div>
+            <div id="statePie" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-circle-notch"></i> Pipeline Status</div>
+                <span class="sec-badge">Donut</span>
+            </div>
+            <div id="pipelineDonut" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-chart-bar"></i> RM Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="rmBar" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <div class="g2">
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-user-cog"></i> ASM Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="asmBar" style="height:240px;"></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-hdr">
+                <div class="chart-title"><i class="fas fa-users"></i> TL Performance</div>
+                <span class="sec-badge">Top 15</span>
+            </div>
+            <div id="tlBar" style="height:240px;"></div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="hier-section">
+
+        <div class="hier-lbl" style="color:var(--cyan);"><i class="fas fa-user-tie"></i> Regional Managers</div>
+        <div class="hier-row" id="rmCards">
+            {% for r in rm_data %}
+            <div class="hier-card {% if filters.rm == r.name %}active{% endif %}" onclick="selectHier('rm', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat"><div class="hstat-v">{{ r.logins | int }}</div><div class="hstat-l">Logins</div></div>
+                    <div class="hstat"><div class="hstat-v">{{ r.approvals | int }}</div><div class="hstat-l">Sanctions</div></div>
+                    <div class="hstat"><div class="hstat-v" style="color:var(--green)">{{ r.conversion }}%</div><div class="hstat-l">Conv %</div></div>
+                </div>
+            </div>
+            {% else %} <div style="color:var(--text3);font-size:12px;padding:10px;">No RM data available</div> {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--green); margin-top:8px;"><i class="fas fa-user-shield"></i> Area Heads</div>
+        <div class="hier-row" id="ahCards">
+            {% for r in ah_data %}
+            <div class="hier-card {% if filters.ah == r.name %}active{% endif %}" onclick="selectHier('ah', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat"><div class="hstat-v">{{ r.logins | int }}</div><div class="hstat-l">Logins</div></div>
+                    <div class="hstat"><div class="hstat-v">{{ r.approvals | int }}</div><div class="hstat-l">Sanctions</div></div>
+                    <div class="hstat"><div class="hstat-v" style="color:var(--green)">{{ r.conversion }}%</div><div class="hstat-l">Conv %</div></div>
+                </div>
+            </div>
+            {% else %} <div style="color:var(--text3);font-size:12px;padding:10px;">No Area Head data available</div> {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--orange); margin-top:8px;"><i class="fas fa-user-cog"></i> ASMs</div>
+        <div class="hier-row" id="asmCards">
+            {% for r in asm_data %}
+            <div class="hier-card {% if filters.asm == r.name %}active{% endif %}" onclick="selectHier('asm', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat"><div class="hstat-v">{{ r.logins | int }}</div><div class="hstat-l">Logins</div></div>
+                    <div class="hstat"><div class="hstat-v">{{ r.approvals | int }}</div><div class="hstat-l">Sanctions</div></div>
+                    <div class="hstat"><div class="hstat-v" style="color:var(--green)">{{ r.conversion }}%</div><div class="hstat-l">Conv %</div></div>
+                </div>
+            </div>
+            {% else %} <div style="color:var(--text3);font-size:12px;padding:10px;">No ASM data available</div> {% endfor %}
+        </div>
+
+        <div class="hier-lbl" style="color:var(--purple); margin-top:8px;"><i class="fas fa-users"></i> Team Leaders</div>
+        <div class="hier-row" id="tlCards">
+            {% for r in tl_data %}
+            <div class="hier-card {% if filters.tl == r.name %}active{% endif %}" onclick="selectHier('tl', '{{ r.name }}')">
+                <div class="hier-name" title="{{ r.name }}">{{ r.name }}</div>
+                <div class="hier-stats">
+                    <div class="hstat"><div class="hstat-v">{{ r.logins | int }}</div><div class="hstat-l">Logins</div></div>
+                    <div class="hstat"><div class="hstat-v">{{ r.approvals | int }}</div><div class="hstat-l">Sanctions</div></div>
+                    <div class="hstat"><div class="hstat-v" style="color:var(--green)">{{ r.conversion }}%</div><div class="hstat-l">Conv %</div></div>
+                </div>
+            </div>
+            {% else %} <div style="color:var(--text3);font-size:12px;padding:10px;">No TL data available</div> {% endfor %}
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chart-card">
+        <div class="chart-hdr">
+            <div class="chart-title"><i class="fas fa-table"></i> Dealer-wise Data</div>
+            <span class="sec-badge" id="dealerBadge">{{ dealer_data | length }} Dealers</span>
+        </div>
+        <div class="tbl-wrap">
+            <table class="data-table" id="dealerTable">
+                <thead>
+                    <tr>
+                        <th>Dealer Name</th>
+                        <th>State</th>
+                        <th>Logins</th>
+                        <th>Sanctions</th>
+                        <th>Conv %</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in dealer_data %}
+                    <tr onclick="filterByDealer('{{ b.name }}')">
+                        <td class="tv">{{ b.name }}</td>
+                        <td>{{ b.state }}</td>
+                        <td>{{ b.logins | int }}</td>
+                        <td>{{ b.approvals | int }}</td>
+                        <td>
+                            {% set c = b.conversion | float %}
+                            <span class="tbadge {% if c >= 50 %}tbg{% elif c >= 25 %}tbo{% elif c > 0 %}tbb{% else %}tbr{% endif %}">
+                                {{ c }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;">No dealer data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const PLOTLY_CFG = { responsive: true, displayModeBar: false };
+const BASE_LAYOUT = {
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    font: { family: 'DM Sans', color: '#8aa0bb', size: 11 },
+    margin: { t: 20, b: 35, l: 45, r: 20 },
+    legend: { font: { color: '#8aa0bb', size: 10 }, orientation: 'h', x: 0, y: 1.05 },
+    xaxis: { gridcolor: 'rgba(255,255,255,0.04)', tickcolor: 'rgba(255,255,255,0.1)', linecolor: 'rgba(255,255,255,0.05)' },
+    yaxis: { gridcolor: 'rgba(255,255,255,0.04)', tickcolor: 'rgba(255,255,255,0.1)', linecolor: 'rgba(255,255,255,0.05)' },
+};
+
+const CHARTS = {{ charts | tojson }};
+
+function renderCharts(charts) {
+    const keys = {
+        dealer_bar: 'dealerBar',
+        funnel: 'funnelChart',
+        state_pie: 'statePie',
+        pipeline_donut: 'pipelineDonut',
+        rm_bar: 'rmBar',
+        asm_bar: 'asmBar',
+        tl_bar: 'tlBar',
+        date_trend: 'dateTrend',
+    };
+
+    for (const [chartKey, divId] of Object.entries(keys)) {
+        const div = document.getElementById(divId);
+        if (!div) continue;
+
+        if (charts[chartKey]) {
+            try {
+                const fig = JSON.parse(charts[chartKey]);
+                Plotly.react(divId, fig.data, { ...BASE_LAYOUT, ...(fig.layout || {}) }, PLOTLY_CFG);
+            } catch(e) { div.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px;">No data available</div>`; }
+        } else {
+            div.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px;">No data available</div>`;
+        }
+    }
+}
+
+// ══ DATA POPULATION HELPERS ══
+function populateSel(id, options, placeholder) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = `<option value="All">${placeholder}</option>`;
+    (options || []).forEach(opt => {
+        const o = document.createElement('option');
+        o.value = o.textContent = opt;
+        if (opt === cur) o.selected = true;
+        sel.appendChild(o);
+    });
+}
+
+function updateFilterDropdowns(opts) {
+    if (!opts) return;
+    populateSel('selRM', opts.rm_list, 'All RMs');
+    populateSel('selAH', opts.ah_list, 'All Area Heads');
+    populateSel('selASM', opts.asm_list, 'All ASMs');
+    populateSel('selTL', opts.tl_list, 'All TLs');
+    populateSel('selDealer', opts.dealer_list, 'All Dealers');
+    populateSel('selState', opts.state_list, 'All States');
+    populateSel('selProduct', opts.product_list, 'All Products');
+}
+
+// ══ DATE HELPERS ══
+function setDatePreset(days) {
+    const today = new Date();
+    let fromDate;
+    if (days === 'today') { fromDate = new Date(today); } 
+    else if (days === 'month') { fromDate = new Date(today.getFullYear(), today.getMonth(), 1); } 
+    else { fromDate = new Date(today); fromDate.setDate(today.getDate() - days); }
+    
+    const fmt = d => { const o = new Date(d.getTime() - (d.getTimezoneOffset() * 60000)); return o.toISOString().split('T')[0]; };
+    document.getElementById('dateFrom').value = fmt(fromDate);
+    document.getElementById('dateTo').value   = fmt(today);
+    applyFilters();
+}
+
+function clearDate() {
+    document.getElementById('dateFrom').value = '';
+    document.getElementById('dateTo').value = '';
+    applyFilters();
+}
+
+['dateFrom', 'dateTo'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+        clearTimeout(window._dateDebounce);
+        window._dateDebounce = setTimeout(applyFilters, 400);
+    });
+});
+
+// ══ FILTER LOGIC ══
+function getFilters() {
+    return {
+        rm: document.getElementById('selRM').value,
+        ah: document.getElementById('selAH').value,
+        asm: document.getElementById('selASM').value,
+        tl: document.getElementById('selTL').value,
+        dealer: document.getElementById('selDealer').value,
+        state: document.getElementById('selState').value,
+        product: document.getElementById('selProduct').value,
+        date_from: document.getElementById('dateFrom').value,
+        date_to: document.getElementById('dateTo').value,
+    };
+}
+
+function updateActiveTags() {
+    const container = document.getElementById('activeTags');
+    container.innerHTML = '';
+    const f = getFilters();
+    const map = { 
+        rm: ['selRM','RM'], ah: ['selAH','AH'], asm: ['selASM','ASM'], tl: ['selTL','TL'], 
+        dealer: ['selDealer','Dealer'], state: ['selState','State'], product: ['selProduct','Product'] 
+    };
+    for (const [key, cfg] of Object.entries(map)) {
+        if (f[key] && f[key] !== 'All') {
+            const tag = document.createElement('span'); tag.className = 'f-tag';
+            tag.innerHTML = `${cfg[1]}: ${f[key]} <i class="fas fa-times"></i>`;
+            tag.onclick = () => { document.getElementById(cfg[0]).value = 'All'; applyFilters(); };
+            container.appendChild(tag);
+        }
+    }
+    if (f.date_from || f.date_to) {
+        const tag = document.createElement('span'); tag.className = 'f-tag date-tag';
+        tag.innerHTML = `<i class="fas fa-calendar"></i> ${f.date_from || '...'} → ${f.date_to || '...'} <i class="fas fa-times"></i>`;
+        tag.onclick = clearDate;
+        container.appendChild(tag);
+        document.getElementById('dateRangeDisplay').innerHTML = `<span style="color:var(--cyan)">${f.date_from || '...'}</span> to <span style="color:var(--cyan)">${f.date_to || '...'}</span>`;
+    } else {
+        document.getElementById('dateRangeDisplay').textContent = 'All Time';
+    }
+}
+
+function onChange(type) {
+    const hierarchy = ['rm','ah','asm','tl','dealer'];
+    const idx = hierarchy.indexOf(type);
+    if (idx >= 0) {
+        const ids = {rm:'selRM',ah:'selAH',asm:'selASM',tl:'selTL',dealer:'selDealer'};
+        hierarchy.slice(idx + 1).forEach(key => { if (ids[key]) document.getElementById(ids[key]).value = 'All'; });
+    }
+    applyFilters();
+}
+
+function selectHier(type, name) {
+    const ids = {rm:'selRM', ah:'selAH', asm:'selASM', tl:'selTL'};
+    const sel = document.getElementById(ids[type]);
+    if (!sel) return;
+    sel.value = (sel.value === name) ? 'All' : name;
+    onChange(type);
+}
+
+function filterByDealer(dealer) {
+    document.getElementById('selDealer').value = dealer;
+    onChange('dealer');
+}
+
+function resetAll() {
+    ['selRM','selAH','selASM','selTL','selDealer','selState','selProduct'].forEach(id => {
+        document.getElementById(id).value = 'All';
+    });
+    clearDate();
+}
+
+let _debounce = null;
+async function applyFilters() {
+    clearTimeout(_debounce);
+    _debounce = setTimeout(async () => {
+        showLoading(true);
+        updateActiveTags();
+        try {
+            const f = getFilters();
+            const params = new URLSearchParams(f).toString();
+            
+            // DYNAMICALLY UPDATE EXPORT LINK
+            const exportBtn = document.getElementById('exportBtn');
+            if (exportBtn) {
+                exportBtn.href = `/download/dealer-dashboard?${params}`;
+            }
+
+            const res = await fetch(`/api/dealer/filter?${params}`);
+            const data = await res.json();
+            
+            if (!data.success) { showToast('Error filtering', 'error'); return; }
+            
+            updateKPIs(data.kpis);
+            updateFilterDropdowns(data.filter_opts); // Added dynamic filter lists population
+            renderCharts(data.charts);
+            updateDealerTable(data.dealer_data);
+            updateHierCards(data.rm_data, data.ah_data, data.asm_data, data.tl_data);
+            
+            document.getElementById('filterRowCount').textContent = data.total_rows.toLocaleString();
+            document.getElementById('dealerBadge').textContent = `${data.dealer_data.length} Dealers`;
+            showToast('Dashboard updated', 'success');
+        } catch(e) { showToast('Error: ' + e.message, 'error'); } 
+        finally { showLoading(false); }
+    }, 350);
+}
+
+// ══ KPI & DATA UPDATES ══
+function countUp(el, target, duration = 700) {
+    const start = Date.now();
+    const from = parseInt(el.textContent.replace(/,/g, '')) || 0;
+    const tick = () => {
+        const elapsed = Date.now() - start;
+        const progress = Math.min(elapsed / duration, 1);
+        el.textContent = Math.floor(from + (target - from) * progress).toLocaleString();
+        if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
+function updateKPIs(k) {
+    countUp(document.getElementById('kLogins'), k.total_logins);
+    countUp(document.getElementById('kAppr'), k.total_approvals);
+    countUp(document.getElementById('kDealer'), k.total_dealers);
+    countUp(document.getElementById('kState'), k.total_states);
+    countUp(document.getElementById('kPunch'), k.punch_count);
+    countUp(document.getElementById('kNonPunch'), k.non_punch_count);
+    
+    document.getElementById('kApprRate').textContent = k.approval_rate + '%';
+    document.getElementById('hdrLogins').textContent = (k.total_logins || 0).toLocaleString();
+    document.getElementById('hdrApprovals').textContent = (k.total_approvals || 0).toLocaleString();
+    document.getElementById('hdrPunch').textContent = (k.punch_count || 0).toLocaleString();
+}
+
+function updateDealerTable(data) {
+    const tbody = document.querySelector('#dealerTable tbody');
+    if (!tbody) return;
+    if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px;">No data</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = data.map(b => {
+        const c = parseFloat(b.conversion) || 0;
+        const cls = c >= 50 ? 'tbg' : c >= 25 ? 'tbo' : c > 0 ? 'tbb' : 'tbr';
+        return `<tr onclick="filterByDealer('${b.name.replace(/'/g,"\\'")}')">
+            <td class="tv">${b.name}</td>
+            <td>${b.state || ''}</td>
+            <td>${(b.logins||0).toLocaleString()}</td>
+            <td>${(b.approvals||0).toLocaleString()}</td>
+            <td><span class="tbadge ${cls}">${c}%</span></td>
+        </tr>`;
+    }).join('');
+}
+
+function renderHierCard(item, type, activeVal) {
+    const isActive = activeVal === item.name;
+    const conv = item.conversion || 0;
+    return `
+        <div class="hier-card ${isActive ? 'active' : ''}" onclick="selectHier('${type}', '${item.name.replace(/'/g,"\\'")}')">
+            <div class="hier-name" title="${item.name}">${item.name}</div>
+            <div class="hier-stats">
+                <div class="hstat"><div class="hstat-v">${(item.logins || 0).toLocaleString()}</div><div class="hstat-l">Logins</div></div>
+                <div class="hstat"><div class="hstat-v">${(item.approvals || 0).toLocaleString()}</div><div class="hstat-l">Sanctions</div></div>
+                <div class="hstat"><div class="hstat-v" style="color:var(--green)">${conv}%</div><div class="hstat-l">Conv %</div></div>
+            </div>
+        </div>`;
+}
+
+function updateHierCards(rmData, ahData, asmData, tlData) {
+    const f = getFilters();
+    const none = '<div style="color:var(--text3);font-size:12px;padding:10px;">No data available</div>';
+    document.getElementById('rmCards').innerHTML  = rmData && rmData.length ? rmData.map(r => renderHierCard(r,'rm', f.rm)).join('') : none;
+    document.getElementById('ahCards').innerHTML  = ahData && ahData.length ? ahData.map(r => renderHierCard(r,'ah', f.ah)).join('') : none;
+    document.getElementById('asmCards').innerHTML = asmData && asmData.length ? asmData.map(r => renderHierCard(r,'asm', f.asm)).join('') : none;
+    document.getElementById('tlCards').innerHTML  = tlData && tlData.length ? tlData.map(r => renderHierCard(r,'tl', f.tl)).join('') : none;
+}
+
+function showLoading(on) { document.getElementById('overlay').className = on ? 'overlay' : 'overlay gone'; }
+let _tT = null;
+function showToast(msg, type = 'info') {
+    const t = document.getElementById('toast');
+    t.className = `show ${type}`;
+    t.innerHTML = `<i class="fas fa-${type==='success'?'check':type==='error'?'times':'info'}-circle"></i> ${msg}`;
+    clearTimeout(_tT); _tT = setTimeout(() => t.className = '', 3000);
+}
+
+async function refreshData() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/dealer/refresh');
+        const data = await res.json();
+        showToast('Data Refreshed', 'success');
+        applyFilters();
+    } catch(e) { showToast('Refresh failed', 'error'); showLoading(false); }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderCharts(CHARTS);
+    updateActiveTags();
+    setTimeout(() => showLoading(false), 500);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>{{ module_name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #080e1a;
+  --surface: #0e1829;
+  --surface2:#111f35;
+  --glass:   rgba(255,255,255,0.04);
+  --glass-b: rgba(255,255,255,0.08);
+  --border:  rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.13);
+  --text:    #e8edf5;
+  --muted:   #5a7090;
+  --muted2:  #8aa0bb;
+  --cyan:    #06b6d4;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --orange:  #f97316;
+  --blue:    #3b82f6;
+  --radius:  16px;
+}
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh;
+}
+
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 0%,rgba(6,182,212,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 80%,rgba(34,197,94,0.10) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(59,130,246,0.05) 0%,transparent 60%);
+}
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── TOPBAR ── */
+.topbar {
+  position:sticky; top:0; z-index:200;
+  background:rgba(8,14,26,0.88); backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border); padding:0 32px; height:64px;
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+.brand {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--text);
+}
+
+.brand-icon {
+  width:38px; height:38px; border-radius:10px;
+  background:linear-gradient(135deg,#06b6d4,#22d3ee);
+  display:flex; align-items:center; justify-content:center; font-size:18px;
+  box-shadow:0 0 20px rgba(6,182,212,0.25);
+}
+
+.btn-back {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;
+  background:rgba(6,182,212,0.1); color:#22d3ee;
+  border:1px solid rgba(6,182,212,0.25); text-decoration:none;
+  transition:all 0.2s;
+}
+.btn-back:hover { background:rgba(6,182,212,0.2); transform:translateX(-2px); }
+
+.topbar-right { display:flex; align-items:center; gap:14px; }
+
+.topbar-stat {
+  display:flex; align-items:center; gap:8px;
+  padding:6px 14px; border-radius:8px; border:1px solid var(--border);
+  background:var(--glass); font-size:13px; color:var(--muted2);
+}
+.topbar-stat strong { color:var(--text); font-weight:600; }
+
+.user-badge {
+  padding:6px 14px; border-radius:8px; border:1px solid var(--border);
+  background:var(--glass); font-size:13px; color:var(--muted2);
+}
+
+.btn-export {
+  display:flex; align-items:center; gap:8px;
+  background:linear-gradient(135deg,#22c55e,#4ade80); color:#fff;
+  border:none; padding:10px 20px; border-radius:10px;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:600;
+  cursor:pointer; text-decoration:none;
+  box-shadow:0 4px 20px rgba(34,197,94,0.3);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.btn-export:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(34,197,94,0.4); }
+
+.btn-logout {
+  display:flex; align-items:center; gap:6px;
+  padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600;
+  background:rgba(239,68,68,0.1); color:#ef4444;
+  border:1px solid rgba(239,68,68,0.25); text-decoration:none; transition:all 0.2s;
+}
+.btn-logout:hover { background:rgba(239,68,68,0.2); }
+
+/* ── MAIN ── */
+.main { position:relative; z-index:1; padding:28px 32px; max-width:1600px; margin:0 auto; }
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:16px; margin-bottom:28px;
+}
+
+.kpi-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px 20px;
+  position:relative; overflow:hidden;
+  transition:transform 0.2s, box-shadow 0.2s;
+  animation:fadeUp 0.5s ease both;
+}
+.kpi-card:nth-child(1){animation-delay:.05s}
+.kpi-card:nth-child(2){animation-delay:.10s}
+.kpi-card:nth-child(3){animation-delay:.15s}
+.kpi-card:nth-child(4){animation-delay:.20s}
+
+.kpi-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  border-radius:var(--radius) var(--radius) 0 0;
+}
+.kpi-card:nth-child(1)::before { background:linear-gradient(90deg,#06b6d4,#22d3ee); }
+.kpi-card:nth-child(2)::before { background:linear-gradient(90deg,#22c55e,#4ade80); }
+.kpi-card:nth-child(3)::before { background:linear-gradient(90deg,#f97316,#fb923c); }
+.kpi-card:nth-child(4)::before { background:linear-gradient(90deg,#a855f7,#c084fc); }
+
+.kpi-card:hover { transform:translateY(-3px); }
+.kpi-card:nth-child(1):hover { box-shadow:0 12px 40px rgba(6,182,212,0.2); }
+.kpi-card:nth-child(2):hover { box-shadow:0 12px 40px rgba(34,197,94,0.2); }
+.kpi-card:nth-child(3):hover { box-shadow:0 12px 40px rgba(249,115,22,0.2); }
+.kpi-card:nth-child(4):hover { box-shadow:0 12px 40px rgba(168,85,247,0.2); }
+
+.kpi-label {
+  font-size:12px; font-weight:600; text-transform:uppercase;
+  letter-spacing:0.5px; color:var(--muted2); margin-bottom:10px;
+}
+.kpi-value {
+  font-family:'Syne',sans-serif; font-size:38px;
+  font-weight:800; letter-spacing:-2px;
+}
+.kpi-card:nth-child(1) .kpi-value { color:var(--cyan); }
+.kpi-card:nth-child(2) .kpi-value { color:var(--green); }
+.kpi-card:nth-child(3) .kpi-value { color:var(--orange); }
+.kpi-card:nth-child(4) .kpi-value { color:#a855f7; }
+
+/* ── CHART ── */
+.chart-section {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:24px; margin-bottom:28px;
+  animation:fadeUp 0.5s 0.2s ease both;
+}
+.chart-title {
+  font-family:'Syne',sans-serif; font-size:16px; font-weight:700;
+  color:var(--text); margin-bottom:20px;
+  padding-bottom:14px; border-bottom:1px solid var(--border2);
+}
+#productsChart { height:340px; }
+
+/* ── PRODUCTS GRID ── */
+.section-title {
+  font-family:'Syne',sans-serif; font-size:20px; font-weight:700;
+  color:var(--text); margin-bottom:20px;
+  display:flex; align-items:center; gap:10px;
+}
+
+.products-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:18px; margin-bottom:28px;
+}
+
+.product-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:20px;
+  transition:all 0.3s; animation:fadeUp 0.5s ease both;
+  position:relative; overflow:hidden;
+}
+.product-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,#06b6d4,#22c55e); opacity:0; transition:0.3s;
+}
+.product-card:hover {
+  border-color:var(--cyan); transform:translateY(-6px);
+  box-shadow:0 16px 40px rgba(6,182,212,0.2);
+}
+.product-card:hover::before { opacity:1; }
+
+.product-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border2);
+}
+.product-name {
+  font-family:'Syne',sans-serif; font-weight:700; font-size:16px;
+  color:var(--text); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.product-rank {
+  background:linear-gradient(135deg,#06b6d4,#22d3ee);
+  color:#fff; font-weight:700; padding:4px 10px;
+  border-radius:6px; font-size:11px; margin-left:10px; white-space:nowrap;
+}
+
+.product-metrics {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;
+}
+.metric {
+  background:var(--glass); border:1px solid var(--border);
+  border-radius:10px; padding:12px; text-align:center;
+}
+.metric-label {
+  font-size:10px; font-weight:700; text-transform:uppercase;
+  color:var(--muted2); margin-bottom:6px;
+}
+.metric-value { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; color:var(--text); }
+
+.metric.total  { border-color:rgba(6,182,212,0.25); }
+.metric.total  .metric-label { color:var(--cyan); }
+.metric.total  .metric-value { color:var(--cyan); }
+
+.metric.amount { border-color:rgba(34,197,94,0.25); }
+.metric.amount .metric-label { color:var(--green); }
+.metric.amount .metric-value { color:var(--green); font-size:18px; }
+
+.metric.visited { border-color:rgba(249,115,22,0.25); }
+.metric.visited .metric-label { color:var(--orange); }
+.metric.visited .metric-value { color:var(--orange); }
+
+.metric.pct   { border-color:rgba(168,85,247,0.25); }
+.metric.pct   .metric-label { color:#a855f7; }
+.metric.pct   .metric-value { color:#a855f7; font-size:18px; }
+
+.product-detail {
+  font-size:12px; color:var(--muted2); line-height:1.8;
+}
+
+.pct-bar { height:4px; background:rgba(255,255,255,0.05); border-radius:2px; margin-top:10px; overflow:hidden; }
+.pct-fill { height:100%; background:linear-gradient(90deg,#06b6d4,#22d3ee); border-radius:2px; transition:width 0.6s ease; }
+
+/* ── TABLE ── */
+.table-box {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); overflow:hidden;
+  animation:fadeUp 0.5s 0.45s ease both;
+}
+.table-header {
+  padding:16px 20px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.table-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--text); }
+.table-count {
+  font-size:12px; color:var(--muted2); background:var(--glass-b);
+  border:1px solid var(--border2); padding:4px 10px; border-radius:20px;
+}
+.table-scroll { overflow-x:auto; max-height:600px; overflow-y:auto; }
+
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+thead { position:sticky; top:0; z-index:10; }
+thead tr { background:var(--surface2); border-bottom:1px solid var(--border2); }
+thead th {
+  padding:13px 18px; text-align:left; font-size:11.5px; font-weight:700;
+  letter-spacing:0.6px; text-transform:uppercase; color:var(--muted2); white-space:nowrap;
+}
+tbody tr { border-bottom:1px solid rgba(255,255,255,0.04); transition:background 0.15s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background:rgba(6,182,212,0.05); }
+tbody td { padding:13px 18px; color:var(--text); }
+
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:rgba(6,182,212,0.3); border-radius:3px; }
+
+@media(max-width:1200px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:700px)  { .kpi-grid { grid-template-columns:1fr; } .main { padding:16px; } }
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ════════════════════════════════════════════════════ -->
+<nav class="topbar">
+  <div class="brand">
+    <a href="{{ back_url }}" class="btn-back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Back
+    </a>
+    <div class="brand-icon">📦</div>
+    {{ module_name }}
+  </div>
+  <div class="topbar-right">
+    <div class="user-badge">
+      👤 {{ employee_name }}{% if is_admin %} · <span style="color:#fbbf24;">👑 Admin</span>{% endif %}
+    </div>
+    <div class="topbar-stat">
+      Total &nbsp;<strong>{{ "{:,}".format(kpis.Total | int) }}</strong>
+    </div>
+    <a href="/download/{{ module_key }}" class="btn-export">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="11" x2="12" y2="17"/>
+        <polyline points="9 14 12 17 15 14"/>
+      </svg>
+      Export Excel
+    </a>
+    <a href="/logout" class="btn-logout">🚪 Logout</a>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">📊 Total Records</div>
+      <div class="kpi-value">{{ "{:,}".format(kpis.Total | int) }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">📦 Total Products</div>
+      <div class="kpi-value">{{ kpis.Products }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">💰 Total Amount</div>
+      <div class="kpi-value" style="font-size:28px;">₹{{ "{:,.0f}".format(kpis.Total_Amount) }}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">📈 Avg per Product</div>
+      <div class="kpi-value" style="font-size:28px;">₹{{ "{:,.0f}".format(kpis.Avg_Amount) }}</div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="chart-section">
+    <h3 class="chart-title">📊 Top Products Distribution</h3>
+    <div id="productsChart"></div>
+  </div>
+
+  <!-- PRODUCTS GRID -->
+  <h2 class="section-title">🏆 Product-wise Deep Analysis</h2>
+  <div class="products-grid">
+    {% for stat in product_stats %}
+    <div class="product-card">
+      <div class="product-header">
+        <div class="product-name" title="{{ stat.product }}">{{ stat.product }}</div>
+        <div class="product-rank">#{{ loop.index }}</div>
+      </div>
+      <div class="product-metrics">
+        <div class="metric total">
+          <div class="metric-label">Total</div>
+          <div class="metric-value">{{ "{:,}".format(stat.total) }}</div>
+        </div>
+        <div class="metric amount">
+          <div class="metric-label">Amount</div>
+          <div class="metric-value">₹{{ "{:,.0f}".format(stat.amount_sum) }}</div>
+        </div>
+        <div class="metric visited">
+          <div class="metric-label">% of Total</div>
+          <div class="metric-value">{{ stat.count_pct }}%</div>
+        </div>
+        <div class="metric pct">
+          <div class="metric-label">Avg Amt</div>
+          <div class="metric-value">₹{{ "{:,.0f}".format(stat.amount_avg) }}</div>
+        </div>
+      </div>
+      <div class="product-detail">
+        <div><strong>Min:</strong> ₹{{ "{:,.0f}".format(stat.amount_min) }} &nbsp;|&nbsp;
+             <strong>Max:</strong> ₹{{ "{:,.0f}".format(stat.amount_max) }}</div>
+        {% if stat.date_min %}
+        <div style="margin-top:6px;">
+          <strong>📅 Range:</strong> {{ stat.date_min }} → {{ stat.date_max }}
+        </div>
+        {% endif %}
+      </div>
+      <div class="pct-bar">
+        <div class="pct-fill" style="width:{{ stat.count_pct }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-box">
+    <div class="table-header">
+      <span class="table-title">📋 All Records</span>
+      <span class="table-count">
+        Showing {{ "{:,}".format(displayed_rows) }} of {{ "{:,}".format(total_rows) }}
+      </span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in data %}
+          <tr>
+            <td style="color:var(--muted);font-size:12px;">{{ loop.index }}</td>
+            {% for col in columns %}
+            <td>{{ row.get(col, '—') or '—' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const graphJSON = {{ graphJSON | safe }};
+if (graphJSON && graphJSON.data) {
+  Plotly.newPlot('productsChart', graphJSON.data,
+    Object.assign({}, graphJSON.layout, {
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor:  'rgba(0,0,0,0)',
+      font: { family: 'DM Sans', color: '#8aa0bb', size: 12 },
+      margin: { t: 20, b: 60, l: 60, r: 20 },
+    }),
+    { responsive: true, displayModeBar: false }
+  );
+}
+</script>
+</body>
+</html>
